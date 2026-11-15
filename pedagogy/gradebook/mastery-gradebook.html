@@ -91,19 +91,12 @@ td.mk input[data-cell]{width:4.6rem;min-width:0;text-align:center;font-family:va
 td.mk{text-align:center;min-width:2.6rem;font-family:var(--mono)}td.num{text-align:right;font-family:var(--mono)}
 .lv0{background:var(--t0);color:var(--f0)}.lv1{background:var(--t1);color:var(--f1)}.lv2{background:var(--t2);color:var(--f2)}.lv3{background:var(--t3);color:var(--f3)}.lv4{background:var(--t4);color:var(--f4)}.lv5{background:var(--t5);color:var(--f5)}
 .held{background:var(--held-bg);color:var(--held-fg)}.empty{background:var(--empty-bg);color:var(--mut)}.mast{font-weight:700}
-.b0{background:#076b07;color:#fff}.b1{background:#1a8a2a;color:#fff}.b2{background:#8cc63f;color:#0b0b0b}.b3{background:#fab219;color:#0b0b0b}.b4{background:#ee7d2b;color:#0b0b0b}.b5{background:#c53030;color:#fff}.bna{background:var(--na);color:#0b0b0b}
-.bars{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center}.bars>div:nth-child(odd){font-family:var(--mono);font-size:12px;font-weight:600}
-.bar{display:flex;height:14px;gap:2px}.bar div{font-size:11px;text-align:center;line-height:14px;overflow:hidden;min-width:0}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin:0 0 8px}.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
-.hist{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:18px;border-bottom:1px solid var(--mut)}
-.hist div{flex:1;background:var(--acc);position:relative;min-height:1px}.hist div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;font-family:var(--mono)}
-.histx{display:flex;gap:6px;font-size:11px;color:var(--mut);font-family:var(--mono);margin-top:4px}.histx span{flex:1;text-align:center}
 .prog{display:inline-block;width:64px;height:4px;background:var(--bg2);vertical-align:middle;margin-right:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pri)}
 input,select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--bd);border-radius:3px;padding:4px 6px;max-width:100%}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 td input:not([type=checkbox]),td select{width:100%;min-width:5rem;padding:2px 5px}td input[type=number]{min-width:4.5rem;font-family:var(--mono)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin:8px 0}
-.form label,.fld{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 .form.words{grid-template-columns:repeat(3,minmax(0,220px))}@media (max-width:760px){.form.words{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form.words label:has(select){grid-column:1/-1}}
 .search{width:100%;max-width:26rem;margin-bottom:10px;padding:5px 8px}
 .findrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:10px}.findrow .search{margin-bottom:0}.findrow label.check{align-self:center;padding:0}
@@ -250,7 +243,7 @@ function dictRead(text) {
   return {fields: fields.slice(), rows: rows.slice(1).map(r => { const o = {}; fields.forEach((f, i) => { o[f] = i < r.length ? r[i] : null; }); return o; })};
 }
 function decodeText(bytes) {
-  try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes).replace(/^﻿/, ''); }
+  try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes).replace(/^\uFEFF/, ''); }
   catch (e) { return new TextDecoder('windows-1252').decode(bytes); }
 }
 
@@ -471,7 +464,7 @@ function defaultConfig() {
   return {
     course: {title: 'Course', term: '', output: 'Gradebook.xlsx', planned_standards: 0},
     gradescope: {standard_pattern: 'S\\d+'},
-    level: [], standards: {}, groups: {}, sittings: {},
+    level: [], standards: {}, sittings: {},
     grading: {homework_column: 'Homework %'},
     canvas: {homework_pattern: '^Homework', homework_divisor: 0.95},
     grade: [],
@@ -498,14 +491,15 @@ function words(cfg) {
 // A sentence of the interface, written with "standard" and "sitting" (or "assessment"), in the course's words w.
 // "a standard" becomes "an outcome" where needed. A word joined to a letter, an underscore, a hyphen, = or a
 // quotation mark is left alone, so names such as Standards_Assessment_2 and attribute values in HTML keep theirs.
-// "Standard deviation" is the statistic and keeps its word.
+// "Standard deviation" is the statistic and keeps its word. The character before the word is matched and put back,
+// since a lookbehind would stop the whole page from loading in a browser that does not know them (the phone copy).
 function say(text, w) {
-  return String(text).replace(/(?<![\w="'-])(?:(an?|An?) )?(Standard|standard|Sitting|sitting|Assessment|assessment)(s?)(?![\w"=-])(?! deviation)/g, (m, art, word, many) => {
+  return String(text).replace(/(^|[^\w="'-])(?:(an?|An?) )?(Standard|standard|Sitting|sitting|Assessment|assessment)(s?)(?![\w"=-])(?! deviation)/g, (m, pre, art, word, many) => {
     const up = word[0] !== word[0].toLowerCase(), std = word[1] === 't';
     const out = std ? (many ? (up ? w.Stds : w.stds) : (up ? w.Std : w.std)) : (many ? (up ? w.Sits : w.sits) : (up ? w.Sit : w.sit));
-    if (!art || many) return (art ? art + ' ' : '') + out;
+    if (!art || many) return pre + (art ? art + ' ' : '') + out;
     const a = /^[aeiou]/i.test(out) ? 'an' : 'a';
-    return (art[0] === 'A' ? 'A' + a.slice(1) : a) + ' ' + out;
+    return pre + (art[0] === 'A' ? 'A' + a.slice(1) : a) + ' ' + out;
   });
 }
 const isTable = v => v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof TDate);
@@ -565,8 +559,6 @@ function configToToml(cfg) {
   }
   out.push('', '[standards]', '# Optional descriptions. A standard that appears in an export is added even if it is not listed here.');
   for (const [k, v] of Object.entries(cfg.standards || {})) out.push(tomlKey(k) + ' = ' + tomlStr(v));
-  out.push('', '[groups]', '# Optional named groups of standards, for grade rules such as "at least 5 core standards".', '# Example: core = ["P01", "P03", "P05"]');
-  for (const [k, v] of Object.entries(cfg.groups || {})) out.push(tomlKey(k) + ' = ' + tomlValue(v));
   if (cfg.sittings && Object.keys(cfg.sittings).length) {
     out.push('', '[sittings]', "# Short labels for sittings, replacing the ones made from the export's name.");
     for (const [k, v] of Object.entries(cfg.sittings)) out.push(tomlStr(k) + ' = ' + tomlStr(v));
@@ -584,7 +576,7 @@ function configToToml(cfg) {
     ...((cfg.grading || {}).progress === true ? ['# true: show the Progress page, what each student needs for each grade below.', 'progress = true'] : []),
     '',
     '# The base-grade checklist. The base grade is the first row whose requirements are all met.',
-    '# "standards" counts standards at M, "homework" is a fraction, and a group name counts that group.');
+    '# "standards" counts the standards mastered and "homework" is a fraction.');
   for (const row of cfg.grade || []) { out.push('', '[[grade]]'); for (const [k, v] of Object.entries(row)) out.push(tomlKey(k) + ' = ' + tomlValue(v)); }
   out.push('', '# The columns you fill in by hand. They are kept in records/manual.csv.', '# Types are percent, integer, yes/no, choice (with choices) and text.');
   for (const col of cfg.manual || []) { out.push('', '[[manual]]'); for (const [k, v] of Object.entries(col)) out.push(tomlKey(k) + ' = ' + tomlValue(v)); }
@@ -716,6 +708,7 @@ async function downloadFiles(fs, workbookName) {
   }
   return out;
 }
+const ownFile = name => TOOL_FILES.has(String(name).toLowerCase());   // a name the gradebook keeps for its records
 const stem = name => name.replace(/\.[^.]*$/, '');
 function sittingName(fileName) {
   let s = stem(fileName).replace(REPEAT_DOWNLOAD, '').replace(/_scores$/i, '');
@@ -809,7 +802,6 @@ class Gradebook {
     return out;
   }
   countM(email, through = null) { return this.standards.filter(std => this.isMastered(email, std, through)).length; }
-  countGroup(email, group) { return ((this.cfg.groups || {})[group] || []).filter(std => this.isMastered(email, std)).length; }
   // the standards that became mastered at sitting k: mastered after it and not before
   masteredAt(email, k) { return this.standards.filter(std => this.isMastered(email, std, k) && !this.isMastered(email, std, k - 1)); }
   standardCounts(std, through = null) {
@@ -922,18 +914,20 @@ class Gradebook {
     });
     return out;
   }
+  // "at the first attempt", or under the rule "times" "in the first 2 attempts": the fewest attempts that can master a standard
+  get quickly() { return this.rule === 'times' ? `in the first ${this.needTimes} attempts` : 'at the first attempt'; }
   // How a standard went, over the students on the list: those who attempted it, mastered it at the first attempt,
   // mastered it by now, did not master it at the first attempt and of those mastered it later, and the mean number of
   // attempts to mastery among those who mastered it.
   standardStats(std) {
     const L = this.levels, out = {std, first: this.firstAssessed(std), attempted: 0, firstM: 0, nowM: 0, notFirst: 0, laterM: 0, meanAttempts: null};
-    const toM = [];
+    const toM = [], min = this.rule === 'times' ? this.needTimes : 1;
     for (const s of this.students) {
       const line = this.timeline.get(K(s.email, std));
       if (!line) continue;
       out.attempted++;
       const now = line[line.length - 1].mastered, i = line.findIndex(x => x.mastered);
-      if (line[0].mastered) out.firstM++; else { out.notFirst++; if (now) out.laterM++; }
+      if (i >= 0 && i < min) out.firstM++; else { out.notFirst++; if (now) out.laterM++; }
       if (now) { out.nowM++; toM.push(i + 1); }
     }
     if (toM.length) out.meanAttempts = toM.reduce((a, b) => a + b, 0) / toM.length;
@@ -996,7 +990,7 @@ class Gradebook {
         let ok;
         if (key === 'standards') ok = total >= need;
         else if (key === 'homework') { if (homework == null) return null; ok = homework >= need - 1e-9; }
-        else ok = this.countGroup(email, key) >= need;
+        else continue;   // a requirement the gradebook does not know is not applied; load() warns about it
         met = met && ok;
       }
       if (met) return row.letter;
@@ -1006,19 +1000,18 @@ class Gradebook {
   // ---- what each student needs
   // The standards a student has a mark in, mastered or not.
   attempted(email) { return this.standards.filter(std => this.mark(email, std) != null).length; }
-  // For each row of the base-grade list: the standards still needed, the same for each group, and the homework against
+  // For each row of the base-grade list: the standards still needed, and the homework against
   // the row's requirement when there is a homework score (have null when there is none). met: all of it is met.
   needs(email) {
     const total = this.countM(email), hw = this.homeworkScore(email);
     return (this.cfg.grade || []).map(row => {
-      const out = {letter: row.letter, standards: 0, groups: {}, homework: null};
+      const out = {letter: row.letter, standards: 0, homework: null};
       for (const [key, need] of Object.entries(row)) {
         if (key === 'letter') continue;
         if (key === 'standards') out.standards = Math.max(0, Number(need) - total);
         else if (key === 'homework') out.homework = {have: hw, need: Number(need), met: hw == null ? null : hw >= Number(need) - 1e-9};
-        else out.groups[key] = Math.max(0, Number(need) - this.countGroup(email, key));
       }
-      out.met = !out.standards && Object.values(out.groups).every(n => !n) && (!out.homework || out.homework.met === true);
+      out.met = !out.standards && (!out.homework || out.homework.met === true);
       return out;
     });
   }
@@ -1258,7 +1251,7 @@ function enteredSittings(gb, rows, byEmail, modified) {
   return out;
 }
 function blankMarkSheet(gb, standards) {
-  return '﻿' + csvWrite([['Last name', 'First name', 'Email'].concat(standards)].concat(gb.students.map(s => [s.last, s.first, s.email].concat(standards.map(() => '')))));
+  return '\uFEFF' + csvWrite([['Last name', 'First name', 'Email'].concat(standards)].concat(gb.students.map(s => [s.last, s.first, s.email].concat(standards.map(() => '')))));
 }
 
 // ---------------------------------------------------------------- Canvas
@@ -1326,7 +1319,7 @@ async function officeSource(fs) { return (await fs.stat(officePath)) ? officePat
 async function readDictFile(fs, path) { const t = await readText(fs, path); return t == null ? {fields: [], rows: [], exists: false} : {...dictRead(t), exists: true}; }
 async function writeDictFile(fs, path, columns, rows) {
   await fs.mkdir(RECORDS);
-  await fs.write(path, '﻿' + csvWrite([columns].concat(rows.map(r => columns.map(c => r[c] || '')))));
+  await fs.write(path, '\uFEFF' + csvWrite([columns].concat(rows.map(r => columns.map(c => r[c] || '')))));
 }
 const byEmailRows = rows => { const o = {}; for (const r of rows) o[String(r.Email || '').trim().toLowerCase()] = r; return o; };
 async function loadManual(fs, gb) {
@@ -1429,7 +1422,9 @@ async function deleteEnteredAssessment(fs, name) {
   await writeMarkRecords(fs, rows.filter(r => !sameName(r, name)), true);
   for (const p of [join(RECORDS, SEEN_FILE), join(RECORDS, FILES_SEEN)]) {
     const text = await readText(fs, p);
-    if (text) { const seen = JSON.parse(text); if (seen && name in seen) { delete seen[name]; await fs.write(p, sortedJson(seen, 1)); } }
+    if (!text) continue;
+    const seen = JSON.parse(text), keys = [name, name + ' (entered)'].filter(k => seen && k in seen);
+    if (keys.length) { for (const k of keys) delete seen[k]; await fs.write(p, sortedJson(seen, 1)); }
   }
 }
 const tokensPath = join(RECORDS, TOKENS_FILE);
@@ -1710,7 +1705,7 @@ async function load(fs, opts = {}) {
   for (const row of cfg.grade || []) {
     const need = row.standards;
     if (gb.planned && need && need > gb.planned) gb.warnings.push(`Grade ${row.letter} asks for ${need} ${gb.w.stds}, more than the ${gb.planned} planned.`);
-    for (const key of Object.keys(row)) if (!['letter', 'standards', 'homework'].includes(key) && !(key in (cfg.groups || {}))) gb.warnings.push(`Grade ${row.letter}: “${key}” is not a group in the settings.`);
+    for (const key of Object.keys(row)) if (!['letter', 'standards', 'homework'].includes(key)) gb.warnings.push(`Grade ${row.letter}: “${key}” is not a requirement the gradebook knows, so it is not applied. A grade can require a number of ${gb.w.stds} and a homework score.`);
   }
   gb.officeOn = !!(cfg.reassessments && Object.keys(cfg.reassessments).length) || !!(await officeSource(fs));
   if (gb.tokensOn || (await fs.stat(tokensPath))) readTokens(gb, await readTokenRows(fs), byEmail);
@@ -1777,18 +1772,18 @@ async function sampleCourse() {
       office.push([localDate(when), s.last, s.first, s.email, x, mark, 'By appointment', localDate(when) + ' 15:30']);
     }
   }
-  await fs.write('records/reassessments.csv', '﻿' + csvWrite([OFFICE_COLUMNS].concat(office)), at(11, 19, 16));
+  await fs.write('records/reassessments.csv', '\uFEFF' + csvWrite([OFFICE_COLUMNS].concat(office)), at(11, 19, 16));
   const hw = [1, 2, 3, 4, 5, 6].map(i => `Problem Set ${i} (${7100 + i})`), lt = stds.map((x, i) => `${x} (${7200 + i})`);
   const canvas = [['Student', 'ID', 'SIS User ID', 'SIS Login ID', 'Section'].concat(hw, lt), ['    Points Possible', '', '', '', ''].concat(hw.map(() => 10), lt.map(() => 1))];
   students.forEach((s, i) => canvas.push([`${s.last}, ${s.first}`, 3000 + i, 880000 + i, s.email.split('@')[0], 'MATH 12000 ' + s.section + ' (Autumn 2026)']
     .concat(hw.map(() => rnd() < 0.06 ? 0 : Math.min(10, Math.round(5 + 5 * s.skill + 2 * rnd()))), lt.map(() => ''))));
   await fs.write('exports/2026-11-23T0900_Grades-MATH_12000.csv', csvWrite(canvas), at(11, 23, 9));
   const notes = {2: ['yes', 'Strong', ''], 7: ['', 'Needs work', 'Emailed about the oral exam'], 11: ['yes', '', 'Extension on Problem Set 2'], 15: ['', 'Satisfactory', ''], 20: ['', 'Strong', '']};
-  await fs.write('records/manual.csv', '﻿' + csvWrite([MANUAL_ID_COLUMNS.concat(['Extension used', 'Oral exam', 'Notes'])].concat(students.map((s, i) => [s.email, s.last, s.first].concat(notes[i] || ['', '', ''])))), at(11, 23, 9));
+  await fs.write('records/manual.csv', '\uFEFF' + csvWrite([MANUAL_ID_COLUMNS.concat(['Extension used', 'Oral exam', 'Notes'])].concat(students.map((s, i) => [s.email, s.last, s.first].concat(notes[i] || ['', '', ''])))), at(11, 23, 9));
   return fs;
 }
 
-return {memFS, sampleCourse, words, say, plural, DEFAULT_WORDS, EXPORTS, RECORDS, OUTPUT, CONFIG_FILE, OFFICE_FILE, OLD_OFFICE_FILE, MANUAL_FILE, CHANGES_FILE, SEEN_FILE, FILES_SEEN, HELD, NOT_ATTEMPTED, MAX_LEVELS, TOLERANCE, LEGACY, UPLOAD_FILE,
+return {memFS, sampleCourse, ownFile, words, say, plural, DEFAULT_WORDS, EXPORTS, RECORDS, OUTPUT, CONFIG_FILE, OFFICE_FILE, OLD_OFFICE_FILE, MANUAL_FILE, CHANGES_FILE, SEEN_FILE, FILES_SEEN, HELD, NOT_ATTEMPTED, MAX_LEVELS, TOLERANCE, LEGACY, UPLOAD_FILE,
   PROGRESS, XNum, TDate, toFloat, toDate, today, stamp, day, fmtG, csvParse, csvWrite, dictRead, decodeText, readRows, classify, parseToml,
   defaultConfig, configFromText, loadConfig, configToToml, saveConfig, levelProblems, Levels, Gradebook, load, scanExports, scanRows, standardsFrom, levelsFrom, updateFromExports,
   sourceSignature, readManual, saveManual, readOfficeRows, addOfficeAttempt, saveOfficeEdits, writeCanvasUpload, canvasUpload,
@@ -1804,10 +1799,11 @@ const HELD = GB.HELD;
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // The course's own words. The interface is written with "standard" and "sitting"; fin() puts the course's words in
 // their place just before a piece of HTML is shown. Text that came through esc() is data (names, labels, file
-// names) and is left alone: esc() wraps it in two invisible marks, which fin() removes again.
+// names) and is left alone: esc() wraps it in two invisible marks, which fin() removes again. Data that holds one of
+// the two marks itself loses it, so that the marks always come in pairs.
 let WORDS = GB.words(null);
 const MARK_A = '\u2063', MARK_B = '\u2064';
-const esc = v => MARK_A + String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])) + MARK_B;
+const esc = v => MARK_A + String(v ?? '').replace(/[\u2063\u2064]/g, '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])) + MARK_B;
 const V = text => GB.say(text, WORDS);   // a plain sentence with the course's words
 function fin(html) {
   let out = '', i = 0;
@@ -1815,6 +1811,7 @@ function fin(html) {
     const a = html.indexOf(MARK_A, i);
     if (a < 0) return out + V(html.slice(i));
     const b = html.indexOf(MARK_B, a);
+    if (b < 0) return out + V(html.slice(i, a)) + html.slice(a + 1);
     out += V(html.slice(i, a)) + html.slice(a + 1, b); i = b + 1;
   }
 }
@@ -1889,14 +1886,18 @@ async function reload(keep) {
       if (!keep) st.savedAt = null;
       schedulePhone();
     }
-  } catch (e) { fail(e, 'The folder could not be read'); }
+  } catch (e) {
+    fail(e, 'The folder could not be read');
+    if (!st.gb) { st.fs = st.handle = null; st.sample = false; st.readOnly = false; }   // nothing to show: back to the first screen, with the reason
+  }
   st.busy = false; render();
   if (!st.gb && st.fs) await autofill();
 }
 async function addFiles(files) {
-  const added = [], skipped = [], kinds = new Set();
+  const added = [], skipped = [], own = [], kinds = new Set();
   for (const f of files) {
     try {
+      if (GB.ownFile(f.name)) { own.push(f.name); continue; }
       if (!/\.(csv|xlsx)$/i.test(f.name)) { skipped.push(f.name); continue; }
       const bytes = new Uint8Array(await f.arrayBuffer()), rows = await GB.readRows(f.name, bytes), kind = rows.length ? GB.classify(rows[0], st.cfg) : null;
       if (!kind) { skipped.push(f.name); continue; }
@@ -1907,12 +1908,13 @@ async function addFiles(files) {
   const parts = [];
   if (added.length) parts.push('Added ' + added.join(', ') + '.');
   if (skipped.length) parts.push('Not added, since ' + (skipped.length > 1 ? 'they are' : 'it is') + ' not a class list, a Gradescope export, ' + (st.gb && !st.gb.usesGradescope ? 'a mark sheet ' : '') + 'or a Canvas gradebook export: ' + skipped.join(', ') + '.');
+  if (own.length) parts.push('Not added, since the gradebook keeps a file of that name for its own records: ' + own.join(', ') + '. Give the file another name and add it again.');
   let odd = false;
   if (st.gb && kinds.has('export')) {
     try { const said = await GB.updateFromExports(st.fs); parts.push(...said); odd = said.some(x => /no level has/.test(x)); }
     catch (e) { fail(e, 'The settings could not be updated from the exports'); }
   }
-  st.flash = {kind: (skipped.length && !added.length) || odd ? 'warn' : 'ok', text: parts.join(' ')};
+  st.flash = {kind: ((skipped.length || own.length) && !added.length) || odd ? 'warn' : 'ok', text: parts.join(' ')};
   if (!st.gb) { const box = $('#flash'); if (box) box.innerHTML = fin(notes()); await autofill(); } else await reload();
 }
 
@@ -1935,10 +1937,10 @@ async function writePhone() {
     // The same Content-Security-Policy as build.js gives the page: nothing outside the file can be loaded or sent to.
     // the credit and license comment that opens this file goes into the copy too
     const notice = [...document.childNodes].filter(n => n.nodeType === Node.COMMENT_NODE).map(n => '<!--' + n.data + '-->\n').join('');
-    const html = '<!doctype html>\n' + notice + fin('<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    const html = '<!doctype html>\n' + notice + '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + `<meta http-equiv="Content-Security-Policy" content="${CSP}"><link rel="icon" href="data:,">`
-      + '<title>' + esc(st.gb.title || 'Mastery gradebook') + '</title><style id="css">' + $('#css').textContent + '</style></head><body><div id="app"></div>'
-      + '<script id="snapshot" type="application/json">') + data + '<' + '/script><script id="app-js">' + $('#app-js').textContent + '<' + '/script></body></html>\n';
+      + fin('<title>' + esc(st.gb.title || 'Mastery gradebook') + '</title>') + '<style id="css">' + $('#css').textContent + '</style></head><body><div id="app"></div>'
+      + '<script id="snapshot" type="application/json">' + data + '<' + '/script><script id="app-js">' + $('#app-js').textContent + '<' + '/script></body></html>\n';
     const name = (st.cfg.course.output || 'Gradebook.xlsx').replace(/\.[^.]*$/, '') + '_phone.html', path = GB.join(GB.OUTPUT, name);
     const old = await st.fs.read(path);
     if (!old || GB.decodeText(old) !== html) { await st.fs.mkdir(GB.OUTPUT); await st.fs.write(path, html); }
@@ -2065,12 +2067,13 @@ function chartClass(gb, P) {
 // the share who have by now, as a pair of bars.
 function chartFirstNow(gb, P) {
   const stats = gb.standards.map(std => gb.standardStats(std)).filter(x => x.attempted), x0 = 58, w = CW - x0 - 44, top = 30, step = 32;
-  let s = `<rect x="0" y="2" width="11" height="11" fill="${P.acc}" opacity=".45"/><text x="17" y="12" fill="${P.mut}">At the first attempt</text>`
-    + `<rect x="150" y="2" width="11" height="11" fill="${P.acc}"/><text x="167" y="12" fill="${P.mut}">By now</text>`;
+  const quick = gb.quickly, Quick = quick[0].toUpperCase() + quick.slice(1), x2 = 40 + Quick.length * 6.6;
+  let s = `<rect x="0" y="2" width="11" height="11" fill="${P.acc}" opacity=".45"/><text x="17" y="12" fill="${P.mut}">${Quick}</text>`
+    + `<rect x="${x2}" y="2" width="11" height="11" fill="${P.acc}"/><text x="${x2 + 17}" y="12" fill="${P.mut}">By now</text>`;
   stats.forEach((x, i) => {
     const y = top + i * step, a = x.firstM / x.attempted, b = x.nowM / x.attempted, pc = v => Math.round(v * 100) + '%';
     s += `<text x="0" y="${y + 15}" fill="${P.fg}" font-family="${MONO}" font-weight="600">${esc(x.std)}</text>`
-      + `<rect x="${x0}" y="${y}" width="${Math.max(1, a * w)}" height="11" fill="${P.acc}" opacity=".45"><title>${esc(x.std)}: ${x.firstM} of ${x.attempted} at the first attempt</title></rect>`
+      + `<rect x="${x0}" y="${y}" width="${Math.max(1, a * w)}" height="11" fill="${P.acc}" opacity=".45"><title>${esc(x.std)}: ${x.firstM} of ${x.attempted} ${quick}</title></rect>`
       + `<text x="${x0 + a * w + 5}" y="${y + 10}" fill="${P.mut}" font-size="11" font-family="${MONO}">${pc(a)}</text>`
       + `<rect x="${x0}" y="${y + 13}" width="${Math.max(1, b * w)}" height="11" fill="${P.acc}"><title>${esc(x.std)}: ${x.nowM} of ${x.attempted} by now</title></rect>`
       + `<text x="${x0 + b * w + 5}" y="${y + 23}" fill="${P.mut}" font-size="11" font-family="${MONO}">${pc(b)}</text>`;
@@ -2080,7 +2083,7 @@ function chartFirstNow(gb, P) {
 const CHARTS = {
   bars: {draw: chartBars, title: () => V('Where each standard stands'), file: 'standards'},
   hist: {draw: chartHist, title: gb => V('Students by number of standards ') + gb.levels.at, file: 'histogram'},
-  firstnow: {draw: chartFirstNow, title: () => V('Mastery of each standard at the first attempt and by now'), file: 'first_attempt_and_now'},
+  firstnow: {draw: chartFirstNow, title: gb => V('Mastery of each standard ') + gb.quickly + ' and by now', file: 'first_attempt_and_now'},
   median: {draw: chartClass, title: gb => V(st.trend.line === 'mean' ? 'Mean standards ' : 'Median standards ') + gb.levels.at + V(' after each sitting'),
     file: () => st.trend.line + (st.trend.band === 'sd' ? '_sd' : '_quartiles')},
 };
@@ -2219,9 +2222,9 @@ function standardsTab(gb) {
   const L = gb.levels, so = st.ssort, stats = gb.standards.map(std => gb.standardStats(std)), share = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '';
   const reach = L.at === 'mastered' ? 'mastered it' : 'reached ' + L.goal;
   const head = ['Standard', 'First assessed', {label: 'Attempted', title: 'Students with at least one mark in it.'},
-    {label: 'At the first attempt', title: `Students who ${reach} at their first attempt, and their share of those who attempted it.`},
+    {label: gb.quickly[0].toUpperCase() + gb.quickly.slice(1), title: `Students who ${reach} ${gb.quickly}, and their share of those who attempted it.`},
     {label: 'By now', title: `Students who have ${reach} by now, and their share of those who attempted it.`},
-    {label: 'Later', title: `Of the students who did not ${L.at === 'mastered' ? 'master it' : 'reach ' + L.goal} at the first attempt, those who have since, and their share.`},
+    {label: 'Later', title: `Of the students who did not ${L.at === 'mastered' ? 'master it' : 'reach ' + L.goal} ${gb.quickly}, those who have since, and their share.`},
     {label: 'Mean attempts', title: `The mean number of attempts it took the students who ${reach}, counting each sitting with a mark and each reassessment.`}];
   const order = gb.sittings.map(x => x.label);
   const rows = stats.map((x, i) => {
@@ -2247,7 +2250,7 @@ function progressTab(gb) {
   const L = gb.levels, rows = gb.cfg.grade || [], letters = gb.gradeLetters, so = st.psort, planned = gb.planned || gb.standards.length;
   const rank = g => g == null ? null : letters.indexOf(g), cuts = letters.slice(0, -1), cut = cuts.includes(st.paceGrade) ? st.paceGrade : cuts[Math.min(1, cuts.length - 1)];
   const requires = r => [r.standards != null ? `${r.standards} standards ${L.at}` : '', r.homework != null ? `a homework score of at least ${pct(r.homework)}` : '']
-    .concat(Object.keys(r).filter(k => !['letter', 'standards', 'homework'].includes(k)).map(k => `${r[k]} of the group ${k}`)).filter(Boolean).join(' and ') || 'nothing';
+    .filter(Boolean).join(' and ') || 'nothing';
   const head = ['Last name', 'First name', 'Standards ' + L.at, {label: 'Assessed', title: `The standards this student has a mark in, of the ${gb.assessedCount} assessed so far.`}, {label: L.pending, data: true}]
     .concat(rows.length ? [{label: 'On pace for', title: 'The best grade whose standards requirement the student would meet at the end of the term at the rate so far. Homework is not counted.'}] : [],
       rows.map(r => ({label: 'For ' + r.letter, title: `${r.letter} needs ${requires(r)}.`})));
@@ -2256,14 +2259,14 @@ function progressTab(gb) {
   // only what is still missing: "3 more, homework 78%", or "met" when nothing is
   const cell = n => {
     const hw = n.homework && n.homework.have != null, short = hw && !n.homework.met;
-    const parts = (n.standards ? [`${n.standards} more`] : []).concat(Object.entries(n.groups).filter(([, k]) => k).map(([g, k]) => `${g} ${k} more`), short ? [`homework ${pct(n.homework.have)}`] : []);
+    const parts = (n.standards ? [`${n.standards} more`] : []).concat(short ? [`homework ${pct(n.homework.have)}`] : []);
     const tip = short ? ` title="${esc(`Homework ${pct(n.homework.have)}, and ${pct(n.homework.need)} is needed`)}"` : '';
     return parts.length ? `<td${tip}>${esc(parts.join(', '))}</td>` : '<td class="lv1">met</td>';
   };
   const trs = list.map((s, i) => {
     const m = gb.countM(s.email), a = gb.attempted(s.email), pend = gb.standards.filter(std => gb.isPending(s.email, std)).length, pace = gb.pace(s.email), needs = gb.needs(s.email);
     const keys = [s.last.toLowerCase(), s.first.toLowerCase(), m, a, pend].concat(rows.length ? [rank(pace)] : [],
-      needs.map(n => n.standards + Object.values(n.groups).reduce((x, y) => x + y, 0) + (n.homework && n.homework.met === false ? 0.5 : 0)));
+      needs.map(n => n.standards + (n.homework && n.homework.met === false ? 0.5 : 0)));
     const html = `<tr class="click" data-act="card" data-email="${esc(s.email)}"><td class="pin">${esc(s.last)}</td>${td(s.first)}${td(m, 'num')}${td(a, 'num')}${td(pend, 'num')}`
       + (rows.length ? `<td class="mk ${gradeClass(pace)}">${esc(pace || '')}</td>` : '') + needs.map(cell).join('') + '</tr>';
     return {i, keys, html};
@@ -2431,7 +2434,7 @@ async function copyText(text) {
 function officeTab(gb) {
   const L = gb.levels, kinds = gb.officeKinds, label = (gb.cfg.reassessments || {}).label || 'Reassess';
   const opt = (list, sel, blank) => (blank != null ? `<option value="">${esc(blank)}</option>` : '') + list.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`; }).join('');
-  let h = `<p class="cap">A reassessment is an extra attempt at a standard outside the regular assessments, such as one made in office hours. The reassessments dated between two Gradescope sittings count as one more sitting, ${esc(label)}, placed between them. A standard's status is still its best mark over all sittings, so a mastered mark entered here counts at once on the other pages and in the Canvas upload file.</p>`;
+  let h = `<p class="cap">A reassessment is an extra attempt at a standard outside the regular assessments, such as one made in office hours. The reassessments dated between two Gradescope sittings count as one more sitting, ${esc(label)}, placed between them. ${gb.rule === 'latest' ? 'The most recent mark of a standard decides its status, so a mark entered here counts at once' : gb.rule === 'times' ? `A mastered mark entered here is one of the ${gb.needTimes} a standard needs, and counts at once` : 'A standard\'s status is still its best mark over all sittings, so a mastered mark entered here counts at once'} on the other pages and in the Canvas upload file.</p>`;
   if (!st.readOnly) {
     h += `<form class="panel addrow" data-form="office-add">
       <label>Date<input type="date" name="date" value="${GB.today()}" required></label>
