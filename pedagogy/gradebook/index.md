@@ -31,7 +31,7 @@ description: A dashboard for standards-based grading in one HTML file. It reads 
 
 {% include section_open.html %}
 
-I use mastery-based grading (also called standards-based grading) in my courses. Each standard gets its own question on my Gradescope assessments and its own assignment in my Canvas gradebook. But Gradescope passes only an assessment's total score back to Canvas, and from the total I can't tell which standards a student has mastered. In October 2026 I made this dashboard with Claude Code to fill in those Canvas assignments from the Gradescope exports, and in November I rebuilt it as a single web page.
+I use mastery-based grading (also called standards-based grading) in my courses. Each standard gets its own question on my Gradescope assessments and its own assignment in my Canvas gradebook. But Gradescope passes only an assessment's total score back to Canvas, and from the total I can't tell which standards a student has mastered. In October 2026 I made this gradebook with Claude Code to fill in those Canvas assignments from the Gradescope exports, and in November I rebuilt it as a single web page.
 
 {% include section_close.html %}
 
@@ -43,8 +43,9 @@ I use mastery-based grading (also called standards-based grading) in my courses.
 
 The gradebook is one HTML file (246 KB) under the MIT License, and nothing needs to be installed. A course of your own needs Microsoft Edge or Google Chrome on a computer. Safari and Firefox don't let a web page read and write a folder, so in those two browsers the gradebook opens only the sample course.
 
+Open it here to look around with the sample course, or download it to use with your own course. Make an empty folder, choose it in the gradebook, and drop at least one Gradescope export onto the page, with a Canvas gradebook export and a class list if you have them.
+
 <ul markdown="0">
-<li>You can try it above with a made-up course or download and try it with your own course. Make an empty folder, choose it in the gradebook, and drop at least one Gradescope export onto the page, with a Canvas gradebook export and a class list if you have them.</li>
 <li><strong>Auto-detected from your files.</strong>
 <ul>
 <li>Your standards, with their descriptions from the Gradescope question titles.</li>
@@ -63,7 +64,7 @@ You check all of it on the Setup page, where you can change any of it.
 <li>The marks, unless the exports use two to four different scores.</li>
 <li>If you use base grades, how many standards the course will assess and the rules for each grade.</li>
 <li>Which Canvas assignments are homework, if their names don’t start with “Homework”.</li>
-<li>Optional settings, such as limits on reassessments, tokens and the columns you fill in by hand.</li>
+<li>Optional settings, such as tokens, limits on reassessments, and columns you fill in by hand.</li>
 </ul></li>
 </ul>
 
@@ -162,8 +163,8 @@ You check all of it on the Setup page, where you can change any of it.
 <ul markdown="0">
 <li><strong>Your own words.</strong> “Learning targets” instead of “standards”, or “essays” instead of “assessments”, on every page and chart.
 <figure class="shot">
-  <a class="shot__light" href="/pedagogy/gradebook/words.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/words.png" width="880" height="226" loading="lazy" alt="The setting for the words the course uses, here course standard and standards assessment."></a>
-  <a class="shot__dark" href="/pedagogy/gradebook/words-dark.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/words-dark.png" width="880" height="226" loading="lazy" alt="The setting for the words the course uses, here course standard and standards assessment."></a>
+  <a class="shot__light" href="/pedagogy/gradebook/words.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/words.png" width="880" height="226" loading="lazy" alt="The setting for what the course calls standards and assessments, here “course standard” and “standards assessment”."></a>
+  <a class="shot__dark" href="/pedagogy/gradebook/words-dark.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/words-dark.png" width="880" height="226" loading="lazy" alt="The setting for what the course calls standards and assessments, here “course standard” and “standards assessment”."></a>
 </figure></li>
 <li><strong>When a standard is mastered.</strong> The first option is the default.
 <figure class="shot">
