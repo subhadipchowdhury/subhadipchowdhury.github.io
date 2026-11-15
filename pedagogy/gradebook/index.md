@@ -41,7 +41,7 @@ I use mastery-based grading (also called standards-based grading) in my courses.
 
 <div class="research-link-row" markdown="0"><a class="abstract-toggle" href="/pedagogy/gradebook/mastery-gradebook.html" download>Download the gradebook</a><a class="abstract-toggle" href="/pedagogy/gradebook/mastery-gradebook.html">Open it here</a></div>
 
-The gradebook is one HTML file (244 KB), and nothing needs to be installed. A course of your own needs Microsoft Edge or Google Chrome on a computer. Safari and Firefox don't let a web page read and write a folder, so in those two browsers the gradebook opens only the sample course.
+The gradebook is one HTML file (246 KB) under the MIT License, and nothing needs to be installed. A course of your own needs Microsoft Edge or Google Chrome on a computer. Safari and Firefox don't let a web page read and write a folder, so in those two browsers the gradebook opens only the sample course.
 
 <ul markdown="0">
 <li>You can try it above with a made-up course or download and try it with your own course. Make an empty folder, choose it in the gradebook, and drop at least one Gradescope export onto the page, with a Canvas gradebook export and a class list if you have them.</li>
