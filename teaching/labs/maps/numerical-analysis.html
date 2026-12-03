@@ -67,6 +67,7 @@ ai_use: "I strongly recommend doing the maps without AI. At the start of your or
   .m2-dlg input[type=text] { padding: 0.45rem 0.6rem; font-family: var(--shell-sans); font-size: 0.95rem; color: var(--color-text); background: var(--cm-field-bg); border: 1px solid var(--cm-field-border); border-radius: 6px; }
   .m2-warn { color: var(--cm-no-fg); }
   .m2-warn[hidden] { display: none; }
+  .m2-warn p, .m2-warn ul { margin: 0.3rem 0; }
   .m2-stash { display: none; }
   .cm-paper b, #about b { font-family: var(--shell-semi); font-weight: normal; }
   @media (max-width: 820px) {
@@ -1903,6 +1904,7 @@ ai_use: "I strongly recommend doing the maps without AI. At the start of your or
   <div class="m2-dlg__card">
     <h2 class="m2-dlg__title" id="exportTitle">Export answers</h2>
     <p>The file lists every arrow and the final question of both maps, and the answers you have saved.</p>
+    <div class="m2-warn" id="missingNote" hidden></div>
     <p class="m2-warn" id="unsavedNote" hidden></p>
     <label>Your name<input type="text" id="nameInput" autocomplete="name"></label>
     <div class="m2-row"><button type="button" class="cm-btn cm-btn--primary" id="exportDocx">Word document</button><button type="button" class="cm-btn cm-btn--primary" id="exportPdf">PDF</button><button type="button" class="cm-btn" id="exportClose">Close</button></div>
@@ -2189,11 +2191,33 @@ function unsavedText() {
   const a = m.arrows.find(x => x.n === view.n);
   return ta.value.trim() !== answerOf(m, a).trim() ? `arrow ${a.n} of Map ${m.key}` : null;
 }
+// Export needs an answer for every arrow and both final questions (his ruling, 2026-12-02).
+function ranges(ns) {
+  const out = [];
+  for (let i = 0; i < ns.length; i++) {
+    let j = i;
+    while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++;
+    out.push(j > i ? `${ns[i]}\u2013${ns[j]}` : `${ns[i]}`);
+    i = j;
+  }
+  return out.join(", ");
+}
+function missingList() {
+  return DATA.maps.map(m => {
+    const arrows = m.arrows.filter(a => !answerOf(m, a).trim()).map(a => a.n), parts = [];
+    if (arrows.length) parts.push((arrows.length === 1 ? "arrow " : "arrows ") + ranges(arrows));
+    if (!finalOf(m).trim()) parts.push("the final question");
+    return parts.length ? `Map ${m.key}: ${parts.join(" and ")}` : null;
+  }).filter(Boolean);
+}
 function openExport() {
   hideTip();
-  const u = unsavedText(), note = $("unsavedNote");
+  const u = unsavedText(), note = $("unsavedNote"), miss = missingList(), mn = $("missingNote");
   note.textContent = u ? `The answer you are writing for ${u} isn't saved, so it isn't in the file.` : "";
   note.hidden = !u;
+  mn.innerHTML = miss.length ? `<p>You can export once every arrow and both final questions have an answer. Still missing:</p><ul>${miss.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  mn.hidden = !miss.length;
+  $("exportDocx").disabled = $("exportPdf").disabled = miss.length > 0;
   $("nameInput").value = saved.name || "";
   openDlg("exportDlg");
 }
@@ -2216,6 +2240,7 @@ function formHTML() {
   return h;
 }
 function exportPdf() {
+  if (missingList().length) return;
   const f = $("printForm");
   f.innerHTML = formHTML(); typeset(f);
   closeDlg("exportDlg");
@@ -2309,6 +2334,7 @@ function zipStore(files) {
 }
 const makeDocx = () => zipStore([...Object.entries(DOCX_PARTS).slice(0, 1), ["word/document.xml", documentXML()], ...Object.entries(DOCX_PARTS).slice(1)]);
 function exportDocx() {
+  if (missingList().length) return;
   const url = URL.createObjectURL(new Blob([makeDocx()], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   const link = document.createElement("a");
   link.href = url; link.download = fileBase() + ".docx";
