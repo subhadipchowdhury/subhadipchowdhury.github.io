@@ -21,6 +21,8 @@
 	{% assign canonical_url = page.url | absolute_url %}
 	{% assign og_image = page.og_image | default: '/assets/photos/me_small.jpg' | absolute_url %}
 
+	{% comment %} A page that renders its own mathematics sets mathjax: false (see tools/KATEX_MIGRATION_PLAN.md). {% endcomment %}
+	{% unless page.mathjax == false %}
 	<script>
 		window.MathJax = {
 			tex: {
@@ -33,6 +35,7 @@
 		};
 	</script>
 	<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+	{% endunless %}
 
 		
 	<link rel="stylesheet" href="https://uchicago-brand-fonts.s3.us-east-2.amazonaws.com/UChicagoSansSerif.css">
