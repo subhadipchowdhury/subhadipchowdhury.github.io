@@ -41,7 +41,7 @@ I use mastery-based grading (also called standards-based grading) in my courses.
 
 <div class="research-link-row" markdown="0"><a class="abstract-toggle" href="/pedagogy/gradebook/mastery-gradebook.html" download>Download the gradebook</a><a class="abstract-toggle" href="/pedagogy/gradebook/mastery-gradebook.html">Open it here</a></div>
 
-The gradebook is one HTML file (246 KB) under the MIT License, and nothing needs to be installed. A course of your own needs Microsoft Edge or Google Chrome on a computer. Safari and Firefox don't let a web page read and write a folder, so in those two browsers the gradebook opens only the sample course.
+The gradebook is one HTML file (255 KB) under the MIT License, and nothing needs to be installed. A course of your own needs Microsoft Edge or Google Chrome on a computer. Safari and Firefox don't let a web page read and write a folder, so in those two browsers the gradebook opens only the sample course.
 
 Open it here to look around with the sample course, or download it to use with your own course. Make an empty folder, choose it in the gradebook, and drop at least one Gradescope export onto the page, with a Canvas gradebook export and a class list if you have them.
 
@@ -130,8 +130,8 @@ You check all of it on the Setup page, where you can change any of it.
 </figure></li>
 <li><strong>Record.</strong> Keep track of each student’s improvement over the term, with a Print button for paper or PDF. You can also turn on a Progress page in Setup.
 <figure class="shot">
-  <a class="shot__light" href="/pedagogy/gradebook/record.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/record.png" width="760" height="344" loading="lazy" alt="One student's record, with the marks on each standard from assessment to reassessment and the notes entered by hand."></a>
-  <a class="shot__dark" href="/pedagogy/gradebook/record-dark.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/record-dark.png" width="760" height="344" loading="lazy" alt="One student's record, with the marks on each standard from assessment to reassessment and the notes entered by hand."></a>
+  <a class="shot__light" href="/pedagogy/gradebook/record.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/record.png" width="760" height="343" loading="lazy" alt="One student's record, with the marks on each standard from assessment to reassessment and the notes entered by hand."></a>
+  <a class="shot__dark" href="/pedagogy/gradebook/record-dark.png" target="_blank" rel="noopener noreferrer"><img src="/pedagogy/gradebook/record-dark.png" width="760" height="343" loading="lazy" alt="One student's record, with the marks on each standard from assessment to reassessment and the notes entered by hand."></a>
 </figure></li>
 </ul>
 

@@ -104,6 +104,7 @@ tr.dropped td{color:var(--mut)}tr.dropped td.mk{background:none;color:var(--mut)
 .badge{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;margin:2px 0;font-family:var(--mono)}.badge.g{background:var(--bg2);color:var(--mut)}
 dialog{border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);max-width:min(760px,94vw);width:100%;padding:16px 18px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
+.removeform{flex-direction:column;gap:8px;margin-top:.6rem}.removeform[hidden]{display:none}.removerow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.removerow label{display:flex;flex-direction:column;gap:3px;font-size:12px}
 .hero{max-width:42rem;margin:10vh auto;padding:22px 26px;background:var(--panel);border:1px solid var(--bd)}.hero h1{font-size:1.4rem}.hero p{margin:10px 0}
 .hero .credit{margin:18px 0 0;font-size:11px;color:var(--mut);text-align:right}.hero .credit a{color:inherit}
 .zone{border:1px dashed var(--mut);padding:14px;text-align:center;color:var(--mut);margin:12px 0;background:var(--panel)}
@@ -139,7 +140,8 @@ const CONFIG_FILE = 'course.toml', MANUAL_FILE = 'manual.csv', BACKUP_FILE = 'ma
 const CHANGES_FILE = 'changes.csv', SEEN_FILE = 'last_seen.json', FILES_SEEN = 'last_seen_files.json', OFFICE_FILE = 'reassessments.csv', OLD_OFFICE_FILE = 'office_hours.csv';
 const OFFICE_BACKUP = 'reassessments.backup.csv', OLD_OFFICE_BACKUP = 'office_hours.backup.csv', UPLOAD_FILE = 'Canvas_standards_upload.csv';
 const MARKS_FILE = 'marks.csv', MARKS_BACKUP = 'marks.backup.csv', ROSTER_SEEN = 'roster_seen.json', TOKENS_FILE = 'tokens.csv', TOKENS_BACKUP = 'tokens.backup.csv';
-const TOOL_FILES = new Set([MANUAL_FILE, BACKUP_FILE, CHANGES_FILE, UPLOAD_FILE, OFFICE_FILE, OFFICE_BACKUP, OLD_OFFICE_FILE, OLD_OFFICE_BACKUP, MARKS_FILE, MARKS_BACKUP, TOKENS_FILE, TOKENS_BACKUP].map(s => s.toLowerCase()));
+const REMOVED_FILE = 'removed.csv';
+const TOOL_FILES = new Set([MANUAL_FILE, BACKUP_FILE, CHANGES_FILE, UPLOAD_FILE, OFFICE_FILE, OFFICE_BACKUP, OLD_OFFICE_FILE, OLD_OFFICE_BACKUP, MARKS_FILE, MARKS_BACKUP, TOKENS_FILE, TOKENS_BACKUP, REMOVED_FILE].map(s => s.toLowerCase()));
 const MAX_LEVELS = 6, DECIMALS = 4, TOLERANCE = 1e-7, HELD = '(M)', NOT_ATTEMPTED = 'Not attempted', PROGRESS = '(in progress)';
 const NO_STATUS = {mark: null, k: -1, at: -1, mastered: false, progress: 0};
 const LEGACY = [
@@ -156,6 +158,8 @@ const MANUAL_ID_COLUMNS = ['Email', 'Last Name', 'First Name'];
 const OFFICE_COLUMNS = ['Date', 'Last Name', 'First Name', 'Email', 'Standard', 'Mark', 'Kind', 'Entered'];
 const MARK_COLUMNS = ['Assessment', 'Date', 'Email', 'Last Name', 'First Name', 'Standard', 'Mark', 'Entered'];
 const TOKEN_COLUMNS = ['Date', 'Email', 'Last Name', 'First Name', 'Change', 'Reason', 'Entered'];
+const REMOVED_COLUMNS = ['Email', 'Last Name', 'First Name', 'Reason', 'Date', 'Entered'];
+const REMOVED_REASONS = ['Dropped', 'Withdrew'];
 const CANVAS_ID_COLUMNS = ['Student', 'ID', 'SIS User ID', 'SIS Login ID', 'Section'];
 const ASSIGNMENT = /^(.*\S)\s+\((\d+)\)$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -744,9 +748,11 @@ class Gradebook {
   manualColumns() { return (this.cfg.manual || []).map(c => c.name); }
   manualType(name) { const c = (this.cfg.manual || []).find(x => x.name === name); return c ? (c.type || 'text') : 'text'; }
   student(email) { return this.students.find(s => s.email === email) || this.dropped.find(s => s.email === email); }
-  // Students no longer on the class list keep their marks and records, but are left out of every count.
+  // Students no longer on the class list, and students removed from the course in the gradebook (records/removed.csv),
+  // keep their marks and records, but are left out of every count.
   get everyone() { return this.students.concat(this.dropped); }
   isDropped(email) { return this.dropped.some(s => s.email === email); }
+  isRemoved(email) { const s = this.dropped.find(x => x.email === email); return !!(s && s.removed); }
   // The sections of the students on the class list, '' for a student with none, in natural order.
   get sections() { return [...new Set(this.students.map(s => s.section))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})); }
   // The gradebook as seen through one section: the same object with only that section's students, so that every
@@ -1368,6 +1374,17 @@ async function saveOfficeEdits(fs, edited, deleted = []) {
   const gone = new Set(deleted.map(Number));
   await writeOfficeRows(fs, rows.filter((r, i) => !gone.has(i)));
 }
+// A kind renamed in the settings is renamed in the reassessments already recorded, {old name: new name}, so that they
+// keep counting toward its limit. Returns how many were renamed. Nothing but the Kind column changes.
+async function renameKinds(fs, renames) {
+  const map = new Map(Object.entries(renames || {}).filter(([a, b]) => a && b && a !== b));
+  if (!map.size || !(await officeSource(fs))) return 0;
+  const rows = await readOfficeRows(fs);
+  let n = 0;
+  for (const r of rows) { const k = String(r.Kind || '').trim(); if (map.has(k)) { r.Kind = map.get(k); n++; } }
+  if (n) await writeOfficeRows(fs, rows);
+  return n;
+}
 const marksPath = join(RECORDS, MARKS_FILE);
 const sameName = (r, name) => String(r.Assessment || '').trim() === name;
 async function readMarkRecords(fs) { return (await readDictFile(fs, marksPath)).rows; }
@@ -1489,9 +1506,14 @@ async function addOfficeSittings(fs, gb, byEmail) {
   }
   const label = String((gb.cfg.reassessments || {}).label || 'Reassess');
   const st = source ? await fs.stat(source) : null, modified = st ? st.mtime : Date.now(), office = new Map();
+  // A group whose reassessments all have one kind listed in the settings, a kind no other group has throughout, is
+  // labelled with the kind's name (a course whose kinds are "Before SA3" and "Before SA4" sees those names on every
+  // page); otherwise it is "Reassess after SA2". Only the label changes: the name, which the records use, does not.
+  const kindOf = group => { const ks = new Set(group.map(a => a.kind)); const k = ks.size === 1 ? [...ks][0] : ''; return k && gb.officeKinds.includes(k) ? k : ''; };
+  const kindsOf = [...groups.values()].map(kindOf);
   for (const [key, group] of groups) {
-    const prev = key >= 0 ? graded[key] : null;
-    const sit = {name: prev ? `Office hours after ${prev.name}` : 'Office hours', label: groups.size === 1 || !prev ? label : `${label} after ${prev.label}`,
+    const prev = key >= 0 ? graded[key] : null, kind = kindOf(group), own = kind && kindsOf.filter(k => k === kind).length === 1;
+    const sit = {name: prev ? `Office hours after ${prev.name}` : 'Office hours', label: own ? kind : groups.size === 1 || !prev ? label : `${label} after ${prev.label}`,
       file: sourceName, path: source, modified, date: group[0].date, office: true, attempts: group, standards: [], marks: {}, status: {}};
     sit.standards = gb.standards.filter(std => group.some(a => a.standard === std));
     for (const a of group) {
@@ -1574,7 +1596,7 @@ async function trackChanges(fs, gb) {
 async function sourceSignature(fs) {
   const cfg = await loadConfig(fs).catch(() => defaultConfig());
   const parts = [];
-  for (const p of [CONFIG_FILE, officePath, oldOfficePath, marksPath, tokensPath]) { const s = await fs.stat(p); if (s) parts.push([p, s.size, s.mtime]); }
+  for (const p of [CONFIG_FILE, officePath, oldOfficePath, marksPath, tokensPath, removedPath]) { const s = await fs.stat(p); if (s) parts.push([p, s.size, s.mtime]); }
   for (const f of await downloadFiles(fs, cfg.course.output || '')) parts.push([f.path, f.size, f.mtime]);
   return JSON.stringify(parts);
 }
@@ -1595,13 +1617,41 @@ async function trackRoster(fs, gb) {
   }
   for (const [email, w] of Object.entries(was)) {
     if (now.has(email) || !w || typeof w !== 'object') continue;
-    const s = new Student(email, String(w.last || ''), String(w.first || '')); s.lastSeen = String(w.last_seen || ''); s.section = String(w.section || '');
+    const s = new Student(email, String(w.last || ''), String(w.first || '')); s.lastSeen = String(w.last_seen || ''); s.section = String(w.section || ''); s.offList = true;
     gb.dropped.push(s);
     if (w.on_list) gb.newlyDropped.push(s);
     updated[email] = {...w, on_list: false};
   }
   gb.dropped = sortStudents(gb.dropped);
   if (first || sortedJson(updated) !== sortedJson(was)) { await fs.mkdir(RECORDS); await fs.write(path, sortedJson(updated, 1)); }
+}
+// records/removed.csv lists the students removed from the course in the gradebook, with the reason (dropped or
+// withdrew) and the date. A removed student is treated like one no longer on the class list: the marks and records are
+// kept and the student is left out of every count, chart, warning, grid and the Canvas upload. Removing does not depend
+// on the class list, so it also works for a student the registrar still lists.
+const removedPath = join(RECORDS, REMOVED_FILE);
+async function readRemoved(fs) { return (await readDictFile(fs, removedPath)).rows.filter(r => String(r.Email || '').trim()); }
+async function applyRemoved(fs, gb) {
+  const rows = await readRemoved(fs);
+  if (!rows.length) return;
+  const removed = new Map(rows.map(r => [String(r.Email).trim().toLowerCase(), {reason: String(r.Reason || '').trim() || 'Dropped', date: toDate(r.Date) || ''}]));
+  for (const s of gb.dropped) if (removed.has(s.email)) s.removed = removed.get(s.email);
+  const stay = [];
+  for (const s of gb.students) { if (removed.has(s.email)) { s.removed = removed.get(s.email); gb.dropped.push(s); } else stay.push(s); }
+  gb.students = stay; gb.dropped = sortStudents(gb.dropped);
+  // a student already removed here who then leaves the class list, or joins it, is not news
+  gb.newlyDropped = gb.newlyDropped.filter(s => !removed.has(s.email)); gb.added = gb.added.filter(s => !removed.has(s.email));
+}
+async function removeStudent(fs, gb, email, reason, date) {
+  const s = gb.student(email);
+  if (!s) throw new Error(`${email} is not a student of the course`);
+  const rows = (await readRemoved(fs)).filter(r => String(r.Email).trim().toLowerCase() !== email);
+  rows.push({Email: email, 'Last Name': s.last, 'First Name': s.first, Reason: REMOVED_REASONS.includes(reason) ? reason : REMOVED_REASONS[0], Date: toDate(date) || today(), Entered: stamp(Date.now())});
+  await writeDictFile(fs, removedPath, REMOVED_COLUMNS, rows);
+}
+async function restoreStudent(fs, email) {
+  const rows = await readRemoved(fs), keep = rows.filter(r => String(r.Email).trim().toLowerCase() !== email);
+  if (keep.length < rows.length) await writeDictFile(fs, removedPath, REMOVED_COLUMNS, keep);
 }
 // A student's section: the class list's Section column, else the Sections column of the newest Gradescope export that
 // gives one, else the Section column of the Canvas export.
@@ -1664,6 +1714,7 @@ async function load(fs, opts = {}) {
     gb.students = readRoster(r[r.length - 1].rows);
     if (gb.students.length) await trackRoster(fs, gb);
   }
+  await applyRemoved(fs, gb);
   const byEmail = new Map(gb.everyone.map(s => [s.email, s]));
   const byName = new Map(gb.everyone.map(s => [s.first.toLowerCase() + '\u0000' + s.last.toLowerCase(), s]));
   // Of two exports or mark sheets of the same name, the newer is used.
@@ -1786,8 +1837,8 @@ async function sampleCourse() {
 return {memFS, sampleCourse, ownFile, words, say, plural, DEFAULT_WORDS, EXPORTS, RECORDS, OUTPUT, CONFIG_FILE, OFFICE_FILE, OLD_OFFICE_FILE, MANUAL_FILE, CHANGES_FILE, SEEN_FILE, FILES_SEEN, HELD, NOT_ATTEMPTED, MAX_LEVELS, TOLERANCE, LEGACY, UPLOAD_FILE,
   PROGRESS, XNum, TDate, toFloat, toDate, today, stamp, day, fmtG, csvParse, csvWrite, dictRead, decodeText, readRows, classify, parseToml,
   defaultConfig, configFromText, loadConfig, configToToml, saveConfig, levelProblems, Levels, Gradebook, load, scanExports, scanRows, standardsFrom, levelsFrom, updateFromExports,
-  sourceSignature, readManual, saveManual, readOfficeRows, addOfficeAttempt, saveOfficeEdits, writeCanvasUpload, canvasUpload,
-  MARKS_FILE, MARKS_BACKUP, ROSTER_SEEN, TOKENS_FILE, readTokenRows, addTokenEntry, saveTokenEdits, CODES_FILE, studentCodes, codeKey, sheetName, sheetDate, sheetStandards, blankMarkSheet, readMarkRecords, addEnteredAssessment, saveEnteredMark, deleteEnteredAssessment,
+  sourceSignature, readManual, saveManual, readOfficeRows, addOfficeAttempt, saveOfficeEdits, renameKinds, writeCanvasUpload, canvasUpload,
+  REMOVED_FILE, REMOVED_REASONS, readRemoved, removeStudent, restoreStudent, MARKS_FILE, MARKS_BACKUP, ROSTER_SEEN, TOKENS_FILE, readTokenRows, addTokenEntry, saveTokenEdits, CODES_FILE, studentCodes, codeKey, sheetName, sheetDate, sheetStandards, blankMarkSheet, readMarkRecords, addEnteredAssessment, saveEnteredMark, deleteEnteredAssessment,
   changeText, sittingName, sittingLabel, downloadFiles, K, join, localDate};
 })();
 
@@ -1925,7 +1976,7 @@ function schedulePhone() { if (st.readOnly || !st.handle) return; clearTimeout(p
 async function snapshot() {
   const files = {}, add = async p => { const d = await st.fs.read(p), s = await st.fs.stat(p); if (d) files[p] = {d: b64(d), t: s ? s.mtime : 0}; };
   await add(GB.CONFIG_FILE);
-  for (const n of [GB.MANUAL_FILE, GB.OFFICE_FILE, GB.OLD_OFFICE_FILE, GB.MARKS_FILE, GB.TOKENS_FILE, GB.CHANGES_FILE, GB.SEEN_FILE, GB.FILES_SEEN, GB.ROSTER_SEEN]) await add(GB.join(GB.RECORDS, n));
+  for (const n of [GB.MANUAL_FILE, GB.OFFICE_FILE, GB.OLD_OFFICE_FILE, GB.MARKS_FILE, GB.TOKENS_FILE, GB.CHANGES_FILE, GB.SEEN_FILE, GB.FILES_SEEN, GB.ROSTER_SEEN, GB.REMOVED_FILE]) await add(GB.join(GB.RECORDS, n));
   const known = new Set(st.gb.files.filter(f => f.kind !== 'not recognised').map(f => f.name));
   for (const f of await GB.downloadFiles(st.fs, st.cfg.course.output || '')) if (known.has(f.name)) await add(f.path);
   return {folder: st.folder, files};
@@ -2159,7 +2210,7 @@ function studentsTab(gb) {
       .concat(gb.standards.map(std => L.rank(gb.mark(s.email, std)) || null),
         cols.map(c => { const v = gb.manualValue(s.email, c); return typeof v === 'string' ? v.toLowerCase() : v === true ? 1 : v === false ? null : v; }),
         gb.sittings.map((_, k) => gb.masteredAt(s.email, k).length || null));
-    const html = `<tr class="click${gone ? ' dropped' : ''}" data-act="card" data-email="${esc(s.email)}"><td class="pin">${esc(s.last)}${gone ? '<span class="gone">dropped</span>' : ''}</td>${td(s.first)}${secs ? td(s.section) : ''}<td class="mk ${gradeClass(g)}${g ? ' mast' : ''}">${esc(g)}</td>`
+    const html = `<tr class="click${gone ? ' dropped' : ''}" data-act="card" data-email="${esc(s.email)}"><td class="pin">${esc(s.last)}${gone ? `<span class="gone">${s.removed ? esc(s.removed.reason.toLowerCase()) : 'dropped'}</span>` : ''}</td>${td(s.first)}${secs ? td(s.section) : ''}<td class="mk ${gradeClass(g)}${g ? ' mast' : ''}">${esc(g)}</td>`
       + `<td><span class="prog"><i style="width:${m / top * 100}%"></i></span>${m}</td>${td(hw == null ? '' : pct(hw), 'num')}`
       + (gb.tokensOn ? (n => td(n, n < 0 ? 'num lv5' : 'num'))(gb.tokensLeft(s.email)) : '')
       + gb.standards.map(std => statusCell(gb, s.email, std)).join('') + cols.map(c => td(fmtManual(gb, s.email, c))).join('')
@@ -2173,9 +2224,11 @@ function studentsTab(gb) {
   });
   const found = list => list.filter(s => !q || `${s.first} ${s.last} ${s.email}`.toLowerCase().includes(q)).map(row);
   const rows = order(found(gb.students)).concat(st.showDropped ? order(found(gb.dropped)) : []), n = gb.dropped.length;
-  const toggle = n ? `<label class="check"><input type="checkbox" data-chg="dropped"${st.showDropped ? ' checked' : ''}> Show ${n} student${n > 1 ? 's' : ''} no longer on the class list</label>` : '';
+  // "no longer in the course": a student removed in the gradebook may still be on the registrar's class list
+  const where = gb.dropped.some(s => s.removed) ? 'in the course' : 'on the class list';
+  const toggle = n ? `<label class="check"><input type="checkbox" data-chg="dropped"${st.showDropped ? ' checked' : ''}> Show ${n} student${n > 1 ? 's' : ''} no longer ${where}</label>` : '';
   return `<div class="findrow"><input class="search" type="search" placeholder="Find a student by name or email" value="${esc(st.query)}" data-in="query">${toggle}</div>`
-    + `<div id="students-table">${table(head, rows.map(r => r.html), {pin: true, sortable: true, sort: so})}<p class="cap">Select a column's title to sort by it, and a row to open that student's record.${n && st.showDropped ? ' The students no longer on the class list are at the bottom, greyed, and are left out of every count and chart.' : ''}</p></div>`;
+    + `<div id="students-table">${table(head, rows.map(r => r.html), {pin: true, sortable: true, sort: so})}<p class="cap">Select a column's title to sort by it, and a row to open that student's record${st.readOnly ? '' : ', where a student who drops or withdraws can be removed from the course'}.${n && st.showDropped ? ` The students no longer ${where} are at the bottom, greyed, and are left out of every count and chart.` : ''}</p></div>`;
 }
 function refreshStudents() { const tmp = document.createElement('div'); tmp.innerHTML = fin(studentsTab(st.gb.view(st.section))); $('#students-table').innerHTML = $('#students-table', tmp).innerHTML; }
 // After a standard's history in the record: under "times", how many mastered marks it has; under "latest", that it
@@ -2188,8 +2241,11 @@ function standing(gb, email, std) {
 }
 function studentCard(gb, email) {
   const L = gb.levels, s = gb.student(email), hw = gb.homeworkScore(email);
-  let h = `<div style="display:flex;justify-content:space-between;align-items:start"><div><p class="printonly cap">${esc(gb.title)}. Printed ${esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}))}.</p><h1>${esc(s.name)}</h1><div class="sub">${esc(email)}</div></div><span class="btns noprint"><button data-act="print-card" title="Print this record, or save it as a PDF from the print window">Print</button><button data-act="close-card">Close</button></span></div>
-    ${gb.isDropped(email) ? `<div class="note warn" style="margin-top:.6rem"><span>No longer on the class list${s.lastSeen ? ', which last had this student on ' + esc(GB.day(s.lastSeen)) : ''}. The marks and records are kept, and the student is left out of every count and chart.</span></div>` : ''}
+  let h = `<div style="display:flex;justify-content:space-between;align-items:start"><div><p class="printonly cap">${esc(gb.title)}. Printed ${esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}))}.</p><h1>${esc(s.name)}</h1><div class="sub">${esc(email)}</div></div><span class="btns noprint">${st.readOnly || gb.isDropped(email) ? '' : '<button data-act="remove-open" title="For a student who drops or withdraws. The marks and records are kept.">Remove from the course</button>'}<button data-act="print-card" title="Print this record, or save it as a PDF from the print window">Print</button><button data-act="close-card">Close</button></span></div>
+    ${st.readOnly || gb.isDropped(email) ? '' : `<form class="note warn noprint removeform" data-form="remove" data-email="${esc(email)}" hidden><span>Remove ${esc(s.name)} from the course? The marks and records are kept, and the student is left out of every count, chart and warning, the Canvas upload file and the lists for adding a reassessment. You can put the student back from this record.</span>
+      <span class="removerow"><label>Reason<select name="reason">${GB.REMOVED_REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select></label><label>Date<input type="date" name="date" value="${GB.today()}" required></label><button class="pri">Remove</button><button type="button" data-act="remove-cancel">Cancel</button></span></form>`}
+    ${s.removed ? `<div class="note warn" style="margin-top:.6rem"><span>${s.removed.reason === 'Withdrew' ? 'Withdrew from the course' : 'Dropped the course'}${s.removed.date ? ' on ' + esc(GB.day(s.removed.date)) : ''}. The marks and records are kept, and the student is left out of every count and chart.</span>${st.readOnly ? '' : `<button class="noprint" data-act="restore" data-email="${esc(email)}">Put back on the course</button>`}</div>` : ''}
+    ${gb.isDropped(email) && (!s.removed || s.offList) ? `<div class="note warn" style="margin-top:.6rem"><span>No longer on the class list${s.lastSeen ? ', which last had this student on ' + esc(GB.day(s.lastSeen)) : ''}. The marks and records are kept, and the student is left out of every count and chart.</span></div>` : ''}
     <div class="cards" style="margin-top:.8rem"><div class="card"><b>${gb.planned ? `${gb.countM(email)} of ${gb.planned}` : gb.countM(email)}</b><span>Standards ${esc(L.at)}</span></div>
     <div class="card"><b>${hw == null ? '–' : pct(hw)}</b><span>Homework</span></div>
     <div class="card"><b>${gb.standards.filter(std => gb.isPending(email, std)).length}</b><span>${esc(L.pending)}</span></div>
@@ -2434,14 +2490,14 @@ async function copyText(text) {
 function officeTab(gb) {
   const L = gb.levels, kinds = gb.officeKinds, label = (gb.cfg.reassessments || {}).label || 'Reassess';
   const opt = (list, sel, blank) => (blank != null ? `<option value="">${esc(blank)}</option>` : '') + list.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`; }).join('');
-  let h = `<p class="cap">A reassessment is an extra attempt at a standard outside the regular assessments, such as one made in office hours. The reassessments dated between two Gradescope sittings count as one more sitting, ${esc(label)}, placed between them. ${gb.rule === 'latest' ? 'The most recent mark of a standard decides its status, so a mark entered here counts at once' : gb.rule === 'times' ? `A mastered mark entered here is one of the ${gb.needTimes} a standard needs, and counts at once` : 'A standard\'s status is still its best mark over all sittings, so a mastered mark entered here counts at once'} on the other pages and in the Canvas upload file.</p>`;
+  let h = `<p class="cap">A reassessment is an extra attempt at a standard outside the regular assessments, such as one made in office hours. The reassessments dated between two Gradescope sittings count as one more sitting, placed between them. ${kinds.length ? `If they all have the same kind, that sitting has the kind's name, such as ${esc(kinds[kinds.length - 1])}. Otherwise its label is ${esc(label)}, followed by the sitting before it when there are several, such as ${esc(label)} after SA2. ` : `Its label is ${esc(label)}, followed by the sitting before it when there are several, such as ${esc(label)} after SA2. `}${gb.rule === 'latest' ? 'The most recent mark of a standard decides its status, so a mark entered here counts at once' : gb.rule === 'times' ? `A mastered mark entered here is one of the ${gb.needTimes} a standard needs, and counts at once` : 'A standard\'s status is still its best mark over all sittings, so a mastered mark entered here counts at once'} on the other pages and in the Canvas upload file.</p>`;
   if (!st.readOnly) {
     h += `<form class="panel addrow" data-form="office-add">
       <label>Date<input type="date" name="date" value="${GB.today()}" required></label>
       <label class="wide">Student${combo('email', st.gb.students.map(s => [s.email, `${s.last}, ${s.first}`]), 'Type a name')}</label>
       <label>Standard${combo('std', gb.standards.map(x => [x, gb.describe(x) ? `${x}  ${gb.describe(x)}` : x]), 'Type or choose')}</label>
-      <fieldset><legend>Mark</legend>${L.names.map(m => `<label><input type="radio" name="mark" value="${esc(m)}"> ${esc(m)}</label>`).join('')}</fieldset>
-      ${kinds.length ? `<label>Kind${combo('kind', kinds.map(k => [k, k]), 'Type or choose', kinds[0])}</label>` : ''}
+      <label>Mark<select name="mark" required>${opt(L.list.map(l => [l.name, l.label && l.label !== l.name ? `${l.name}, ${l.label}` : l.name]), '', 'Choose')}</select></label>
+      ${kinds.length ? `<label>Kind${combo('kind', kinds.map(k => [k, k]), 'Type or choose', kinds[kinds.length - 1])}</label>` : ''}
       <div><button class="pri">Add reassessment</button></div></form>`;
   }
   h += gb.officeWarnings().map(w => `<div class="note warn"><span>${esc(w)}</span></div>`).join('') + planSection(gb) + '<h2>Reassessments so far</h2>';
@@ -2535,13 +2591,14 @@ function editor(id, cols, rows, fixed) {
     if (c.t === 'select') return `<td><select ${a}>${(c.o.includes(v ?? '') ? c.o : [v].concat(c.o)).map(o => `<option${o === (v ?? '') ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></td>`;
     return `<td><input type="${c.t || 'text'}" ${c.t === 'number' ? 'step="any"' : ''} ${a} value="${esc(v ?? '')}"></td>`;
   };
-  const row = EDROW[id] = r => `<tr>${cols.map(c => cell(c, r[c.k])).join('')}${fixed ? '' : '<td><button type="button" class="x" title="Remove this row" data-act="ed-del">✕</button></td>'}</tr>`;
+  // r._was, the name a row had when the page was drawn, lets saving tell a renamed row from a new one
+  const row = EDROW[id] = r => `<tr${r._was != null ? ` data-was="${esc(r._was)}"` : ''}>${cols.map(c => cell(c, r[c.k])).join('')}${fixed ? '' : '<td><button type="button" class="x" title="Remove this row" data-act="ed-del">✕</button></td>'}</tr>`;
   return `<div data-ed="${id}"><div class="scroll" style="max-height:none"><table><thead><tr>${cols.map(c => `<th${c.h ? ` title="${esc(c.h)}"` : ''}>${esc(V(c.l))}</th>`).join('')}${fixed ? '' : '<th></th>'}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`
     + (fixed ? '' : `<template>${row({})}</template><button type="button" data-act="ed-add" style="margin-top:.4rem">Add a row</button>`) + '</div>';
 }
 function readEd(id) {
   const box = $(`[data-ed="${id}"]`); if (!box) return [];
-  return $$('tbody tr', box).map(tr => { const o = {}; $$('[data-k]', tr).forEach(el => { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return o; });
+  return $$('tbody tr', box).map(tr => { const o = {}; $$('[data-k]', tr).forEach(el => { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); if (tr.dataset.was != null) o._was = tr.dataset.was; return o; });
 }
 const list = s => String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
 // "S01" stands for the pattern S\d+: the digits may change, the rest may not.
@@ -2609,9 +2666,9 @@ function setupView() {
       (c.grade || []).map(r => ({letter: r.letter, standards: r.standards, homework: r.homework == null ? '' : Math.round(r.homework * 1e4) / 100})))
     + `<div class="form"><label class="check"><input type="checkbox" name="progress_on"${progressOn ? ' checked' : ''}> Show the Progress page</label></div>`
     + `<p class="why">The Progress page lists, for each student, what is still needed for each grade above and the grade the student is on pace for at the rate so far, and the Summary page then says how many students are on pace for each grade. It needs at least one grade in the list.</p>`);
-  h += more('Reassessments', ra ? 'on' + ((ra.kind || []).length ? ', ' + count(ra.kind.length, 'kind', 'kinds') : '') : 'off', 'A reassessment is an extra attempt at a standard outside the regular assessments, for example in office hours or by appointment. You record them on the Reassessments page and they count like any other sitting. If you limit how many a student may make, list each kind of reassessment with its limit, and the gradebook warns when a student goes over. A reassessment of a standard whose last assessment mark was revisable is a revision and does not count toward the limit. Leave the list empty for no limits.',
+  h += more('Reassessments', ra ? 'on' + ((ra.kind || []).length ? ', ' + count(ra.kind.length, 'kind', 'kinds') : '') : 'off', 'A reassessment is an extra attempt at a standard outside the regular assessments, for example in office hours or by appointment. You record them on the Reassessments page and they count like any other sitting. If you limit how many a student may make, list each kind of reassessment with its limit, and the gradebook warns when a student goes over. A reassessment of a standard whose last assessment mark was revisable is a revision and does not count toward the limit. Leave the list empty for no limits. Renaming a kind here renames it in the reassessments already recorded. The reassessments between two sittings that all have the same kind are shown under that kind\'s name.',
     `<div class="form"><label class="check"><input type="checkbox" name="ra_on"${ra ? ' checked' : ''}> Record reassessments</label>${text('ra_label', 'Short label for them in tables', (ra || {}).label || 'Reassess')}</div>`
-    + editor('kinds', [{k: 'name', l: 'Kind of reassessment'}, {k: 'per_student', l: 'Allowed per student', t: 'number'}, {k: 'cost', l: 'Cost in ' + tkMany + ', if you use them', t: 'number'}], ((ra || {}).kind || []).map(k => ({name: k.name, per_student: k.per_student, cost: k.cost}))));
+    + editor('kinds', [{k: 'name', l: 'Kind of reassessment'}, {k: 'per_student', l: 'Allowed per student', t: 'number'}, {k: 'cost', l: 'Cost in ' + tkMany + ', if you use them', t: 'number'}], ((ra || {}).kind || []).map(k => ({name: k.name, per_student: k.per_student, cost: k.cost, _was: k.name}))));
   const ms = c.mastery || {}, rule = ['latest', 'times'].includes(ms.rule) ? ms.rule : 'best', times = Math.max(2, Math.trunc(Number(ms.times)) || 2);
   const choice = (v, title, ex) => `<label class="check rulechoice"><input type="radio" name="m_rule" value="${v}"${rule === v ? ' checked' : ''}><span><b>${title}</b><br><span class="cap">${ex}</span></span></label>`;
   h += more('When is a standard mastered?', rule === 'latest' ? 'the latest mark' : rule === 'times' ? `${times} mastered marks` : 'once', 'The rule that turns a student\'s marks into the status of a standard, on every page and in the Canvas upload file. Most courses use the first.',
@@ -2720,18 +2777,26 @@ async function saveSetup(form) {
   cfg.canvas = {...(old.canvas || {}), homework_pattern: form.hw_raw ? form.hw_raw.value : hwFrom(form.hw_text.value.trim()), homework_divisor: Math.round(share * 100) / 10000};
   cfg.grading = {...(old.grading || {}), homework_column: form.hw_column.value};
   if (form.progress_on.checked) cfg.grading.progress = true; else delete cfg.grading.progress;
+  const renames = {};   // kinds renamed in the list: {old name: new name}, carried over to the reassessments recorded
   if (form.ra_on.checked) {
     cfg.reassessments = {label: form.ra_label.value.trim() || 'Reassess'};
-    const kinds = readEd('kinds').filter(r => r.name).map(r => { const k = {name: r.name}; if (r.per_student !== '') k.per_student = int(r.per_student); if (r.cost !== '' && r.cost != null) k.cost = int(r.cost); return k; });
+    const kindRows = readEd('kinds').filter(r => r.name);
+    const kinds = kindRows.map(r => { const k = {name: r.name}; if (r.per_student !== '') k.per_student = int(r.per_student); if (r.cost !== '' && r.cost != null) k.cost = int(r.cost); return k; });
     if (kinds.length) cfg.reassessments.kind = kinds;
+    for (const r of kindRows) if (r._was && r._was !== r.name) renames[r._was] = r.name;
   } else delete cfg.reassessments;
   const ruleNow = form.m_rule.value;
   if (ruleNow === 'latest' || ruleNow === 'times') cfg.mastery = ruleNow === 'times' ? {rule: 'times', times: Math.max(2, int(form.m_times.value || 2))} : {rule: 'latest'}; else delete cfg.mastery;
   if (form.tk_on.checked) cfg.tokens = {start: Math.max(0, int(form.tk_start.value || 0)), word: form.tk_word.value.replace(/[<>&"]/g, '').trim() || 'token'}; else delete cfg.tokens;
   if ($('[data-ed="sittings"]')) { cfg.sittings = {...(old.sittings || {})}; for (const r of readEd('sittings')) { if (r.label && r.label !== GB.sittingLabel(r.name)) cfg.sittings[r.name] = r.label; else delete cfg.sittings[r.name]; } }
   try { await GB.saveConfig(st.fs, cfg); } catch (e) { fail(e, 'The settings could not be saved'); render(); return; }
+  let renamed = '';
+  if (Object.keys(renames).length) {
+    try { const n = await GB.renameKinds(st.fs, renames); if (n) renamed = ` Renamed ${Object.entries(renames).map(([a, b]) => `the kind “${a}” to “${b}”`).join(' and ')} in ${n} reassessment${n === 1 ? '' : 's'} already recorded; records/reassessments.backup.csv holds them as they were before the first change of the day.`; }
+    catch (e) { fail(e, 'The settings were saved, but the renamed kinds could not be written into records/reassessments.csv'); }
+  }
   const wasFirst = !st.gb;
-  st.dirty = false; st.flash = {kind: 'ok', text: 'Saved the settings.' + (opened ? V(' To record an assessment, choose New assessment in the sidebar.') : '')}; if (wasFirst) st.tab = 'Summary';
+  st.dirty = false; st.flash = {kind: 'ok', text: 'Saved the settings.' + renamed + (opened ? V(' To record an assessment, choose New assessment in the sidebar.') : '')}; if (wasFirst) st.tab = 'Summary';
   await reload();
 }
 // While the Setup page has changes that are not saved, nothing else on the page may replace it.
@@ -2841,6 +2906,15 @@ const act = {
   card(el) { const d = $('#card'); d.innerHTML = fin(studentCard(st.gb, el.dataset.email)); d.showModal(); },
   'close-card'() { $('#card').close(); },
   'print-card'() { window.print(); },
+  'remove-open'() { const f = $('[data-form="remove"]', $('#card')); if (f) { f.hidden = false; $('select', f).focus(); } },
+  'remove-cancel'() { const f = $('[data-form="remove"]', $('#card')); if (f) f.hidden = true; },
+  async restore(el) {
+    const s = st.gb.student(el.dataset.email);
+    $('#card').close(); await saving;
+    try { await GB.restoreStudent(st.fs, el.dataset.email); await reload(true); st.flash = {kind: 'ok', text: `Put ${s.first} ${s.last} back on the course.` + (st.gb.isDropped(s.email) ? ' The student is still not on the class list, so is still left out of the counts until a class list with the student is added.' : '')}; }
+    catch (e) { fail(e, 'The student was not put back'); }
+    render();
+  },
   async 'data-csv'() {
     const gb = st.gb.view(st.section), base = (gb.title || 'gradebook').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + (gb.section != null ? '_' + String(secLabel(gb.section)).replace(/[^A-Za-z0-9]+/g, '_') : '');
     try { const codes = st.coded ? await GB.studentCodes(st.fs, st.gb) : null; saveBlob(new Blob(['\uFEFF' + GB.csvWrite(gb.dataRows(codes))], {type: 'text/csv'}), base + (codes ? '_data_coded.csv' : '_data.csv')); }
@@ -2937,6 +3011,15 @@ document.addEventListener('submit', async e => {
   const f = e.target;
   if (f.dataset.form === 'setup') return saveSetup(f);
   if (f.dataset.form === 'new-assessment') return newAssessment(f, e.submitter);
+  if (f.dataset.form === 'remove') {
+    const email = f.dataset.email, s = st.gb.student(email), reason = f.reason.value;
+    $('#card').close(); await saving;
+    try {
+      await GB.removeStudent(st.fs, st.gb, email, reason, f.date.value); await reload(true);
+      st.flash = {kind: 'ok', text: `Removed ${s.first} ${s.last} from the course (${reason.toLowerCase()}). The marks and records are kept. To undo it, show the students no longer in the course on the Students page, open the record and choose Put back on the course.`};
+    } catch (err) { fail(err, 'The student was not removed'); }
+    render(); return;
+  }
   if (f.dataset.form === 'token-add') {
     const s = st.gb.student(f.email.value), n = Math.trunc(Number(f.amount.value)) * Number(f.sign.value), W = st.gb.tokenWords, reason = f.reason.value.trim();
     if (!s || !n) { st.flash = {kind: 'warn', text: `Choose a student from the list and how many ${W.many}, then add the line again.`}; render(); return; }
