@@ -69,6 +69,9 @@ ai_use: "I strongly recommend doing the maps without AI. At the start of your or
   .m2-warn[hidden] { display: none; }
   .m2-warn p, .m2-warn ul { margin: 0.3rem 0; }
   .m2-stash { display: none; }
+  .m2-paperbtns { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .m2-progressnote { flex-basis: 100%; margin: 0; }
+  .m2-progressnote[hidden] { display: none; }
   .cm-paper b, #about b { font-family: var(--shell-semi); font-weight: normal; }
   @media (max-width: 820px) {
     #tip { width: 92vw; }
@@ -102,8 +105,14 @@ ai_use: "I strongly recommend doing the maps without AI. At the start of your or
 <p class="cm-intro">This page shows the two concept maps of the worksheet. Hover over a box, or tap it, to see what it means. Click an arrow or its number to write what the arrow means. After you save an answer, you can show a hint, which gives the sections of the lecture notes and the homework problems to check your answer against.</p>
 
 <div class="cm-paper">
-  <p class="cm-paper__lede">Your answers are saved in this browser only, so another browser or device won't have them. <b>Export answers</b> makes a Word document or a PDF of the answers you have saved, numbered by arrow, for you to print. Hand in your answers on paper with the printed map pages, as the worksheet asks.</p>
-  <a class="cm-btn cm-btn--primary" href="/teaching/labs/worksheets/numerical-analysis.pdf">The worksheet (PDF)</a>
+  <p class="cm-paper__lede">Your answers are saved in this browser only, so another browser or device won't have them. <b>Save progress</b> downloads a file with your answers, and <b>Load progress</b> reads that file back into the page, in this browser or another one. <b>Export answers</b> makes a Word document or a PDF of the answers you have saved, numbered by arrow, for you to print. Hand in your answers on paper with the printed map pages, as the worksheet asks.</p>
+  <div class="m2-paperbtns">
+    <a class="cm-btn cm-btn--primary" href="/teaching/labs/worksheets/numerical-analysis.pdf">The worksheet (PDF)</a>
+    <button type="button" class="cm-btn" id="saveProgress">Save progress</button>
+    <button type="button" class="cm-btn" id="loadProgress">Load progress</button>
+    <input type="file" id="progressFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="m2-muted m2-progressnote" id="progressNote" aria-live="polite" hidden></p>
 </div>
 
 <div class="cm-status" id="m2-status">
@@ -1923,8 +1932,9 @@ const MACROS = {
   "\\vec": "\\overrightarrow{\\boldsymbol{#1}}", "\\dvRdt": "\\dfrac{\\mathrm{d}\\overrightarrow{\\boldsymbol{R}}}{\\mathrm{d}t}",
   "\\phi": "\\varphi", "\\epsilon": "\\varepsilon"
 };
-let saved = { answers: {} };
+let saved = { answers: {}, times: {} };   // times: when each answer was last saved, for merging a progress file
 try { const raw = localStorage.getItem(STORE); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) {}
+if (!saved.times || typeof saved.times !== "object") saved.times = {};
 function persist() { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} }
 
 let cur = 0;                 // index of the map shown
@@ -2135,6 +2145,7 @@ function wire() {
     const m = DATA.maps[cur], v = $("ans").value;
     const k = view.kind === "final" ? finalKey(m) : key(m, m.arrows.find(x => x.n === view.n));
     if (v.trim()) saved.answers[k] = v; else delete saved.answers[k];
+    saved.times[k] = Date.now();
     persist(); render();
   };
   const hint = root.querySelector("[data-hint]");
@@ -2342,6 +2353,58 @@ function exportDocx() {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// ---------------------------------------------------------------- progress file
+// Save progress downloads every answer, finished or not, with the time each was last saved.
+// Load progress merges a file in answer by answer, keeping whichever version was saved later,
+// so an old file never overwrites newer work in this browser.
+const PROGRESS_KIND = "math21100-concept-maps-progress";
+const itemKeys = () => DATA.maps.flatMap(m => [...m.arrows.map(a => key(m, a)), finalKey(m)]);
+function localDate() { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
+function progressPayload() {
+  return { kind: PROGRESS_KIND, version: 1, saved: new Date().toISOString(), name: saved.name || "", answers: saved.answers, times: saved.times };
+}
+function progressNote(text) { const n = $("progressNote"); n.textContent = text; n.hidden = !text; }
+function saveProgress() {
+  hideTip();
+  const n = Object.values(saved.answers).filter(v => v.trim()).length;
+  if (!n) { progressNote("There are no saved answers yet."); return; }
+  const fname = `Concept map progress${studentName() ? " - " + studentName().replace(/[\\/:*?"<>|]+/g, "").trim() : ""} - ${localDate()}.json`;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(progressPayload(), null, 1)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = fname;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  const u = unsavedText();
+  progressNote(`Downloaded ${fname}, with ${n} ${n === 1 ? "answer" : "answers"}.` + (u ? ` The answer you are writing for ${u} isn't saved, so it isn't in the file.` : ""));
+}
+function mergeProgress(data) {
+  if (!data || data.kind !== PROGRESS_KIND || typeof data.answers !== "object") return "This file isn't a progress file from this page.";
+  const fileA = data.answers || {}, fileT = data.times || {}, valid = new Set(itemKeys());
+  let fromFile = 0, keptHere = 0;
+  for (const k of new Set([...Object.keys(fileA), ...Object.keys(fileT)])) {
+    if (!valid.has(k)) continue;
+    const af = typeof fileA[k] === "string" ? fileA[k] : "", ah = saved.answers[k] || "";
+    const tf = +fileT[k] || 0, th = +saved.times[k] || 0;
+    if (af.trim() === ah.trim()) { if (tf > th) saved.times[k] = tf; continue; }
+    if (tf > th || (tf === th && !ah.trim())) {
+      if (af.trim()) { saved.answers[k] = af; fromFile++; } else delete saved.answers[k];
+      if (tf) saved.times[k] = tf;
+    } else if (af.trim() && ah.trim()) keptHere++;
+  }
+  if (!studentName() && typeof data.name === "string") saved.name = data.name;
+  persist(); render();
+  if (!fromFile && !keptHere) return "Every answer in the file is already in this browser.";
+  if (!fromFile) return `The ${keptHere === 1 ? "answer that differs was" : keptHere + " answers that differ were"} saved later in this browser, so none came from the file.`;
+  return `Loaded ${fromFile} ${fromFile === 1 ? "answer" : "answers"} from the file.`
+    + (keptHere ? ` ${keptHere} ${keptHere === 1 ? "answer" : "answers"} in this browser had been saved later, so ${keptHere === 1 ? "it was" : "they were"} kept.` : "");
+}
+function loadProgress(file) {
+  const u = unsavedText();
+  if (u) { progressNote(`Save the answer you are writing for ${u} first, or loading will replace it.`); return; }
+  file.text().then(t => { let data = null; try { data = JSON.parse(t); } catch (e) {} progressNote(mergeProgress(data)); })
+    .catch(() => progressNote("This file couldn't be read."));
+}
+
 // ---------------------------------------------------------------- start
 function openDlg(id) { $(id).classList.add("is-open"); }
 function closeDlg(id) { $(id).classList.remove("is-open"); }
@@ -2358,6 +2421,9 @@ function init() {
   $("nameInput").oninput = () => { saved.name = $("nameInput").value; persist(); };
   $("exportDocx").onclick = exportDocx;
   $("exportPdf").onclick = exportPdf;
+  $("saveProgress").onclick = saveProgress;
+  $("loadProgress").onclick = () => { progressNote(""); $("progressFile").click(); };
+  $("progressFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadProgress(f); };
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     for (const id of ["about", "exportDlg"]) if ($(id).classList.contains("is-open")) { closeDlg(id); return; }
