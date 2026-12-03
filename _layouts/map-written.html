@@ -1,0 +1,104 @@
+---
+layout: compress
+---
+
+{% comment %}
+  A written concept map: the arrows are drawn and numbered, and a student writes
+  what each one means. Same shape as map.html (no site header, navigation or site
+  footer; the bar and the footer out of engine/shell.css), and it loads map.css for
+  the shared classes (.cm, .cm-intro, .cm-paper, .cm-btn, .cm-frame, .cm-board,
+  .cm-panel) and the --cm-* colours. It does not use engine/map/map.js.
+
+  The page file carries everything inside .cm: its own styles, the map drawings
+  and the script. It is generated outside this repo (see HANDOFF.md, "Written
+  concept maps"), so edit the generator, not the page.
+
+  Mathematics is rendered by KaTeX here, not MathJax: the page sets
+  mathjax: false, which head.html honours, and .cm carries mathjax_ignore in case
+  MathJax is ever loaded anyway. See tools/KATEX_MIGRATION_PLAN.md.
+
+  Front matter a page supplies:
+    title    shown in <title>; the page writes its own h1
+    robots   false, as on every lab, applet and map
+    mathjax  false
+    ai_use   the paragraph under "Using AI on these maps" in the footer
+{% endcomment %}
+
+<!DOCTYPE html>
+<html lang="en">
+  {% include head.html %}
+  <body class="shell-page">
+    <a class="shell-skip" href="#cm-root">Skip to the maps</a>
+
+    <link rel="stylesheet" href="{{ '/teaching/labs/engine/shell.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/teaching/labs/engine/map/map.css' | relative_url }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <div class="shell-bar">
+      <div class="shell-bar__inner">
+        <a class="shell-bar__back" href="{{ '/teaching/labs/' | relative_url }}">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Labs and Applets</span>
+        </a>
+        {% include theme_toggle.html variant="bar" %}
+      </div>
+    </div>
+
+    <main class="main-wrapper">
+      <div class="cm mathjax_ignore" id="cm-root">
+        <noscript>
+          <p class="cm-noscript">This page draws the maps and saves your answers in
+          your browser, so it needs JavaScript. Turn it on for this page and reload.
+          The printed worksheet covers the same ground on paper.</p>
+        </noscript>
+
+        {{ content }}
+      </div>
+    </main>
+
+    <footer class="shell-foot">
+      <div class="shell-foot__inner">
+        <p class="shell-foot__lede">I built these maps with AI assistance and checked
+        most of the mathematics myself. Some mistakes have probably survived that,
+        and they're mine. Nothing you write here leaves your browser.</p>
+
+        <details class="shell-foot__more">
+          <summary>How these maps were built, and what I expect from you</summary>
+          <div class="shell-foot__body">
+            <section class="shell-foot__sec">
+              <h2>How these maps were built</h2>
+              <p>Following the
+              <a href="https://leidendeclaration.ai/">Leiden Declaration on
+              Artificial Intelligence and Mathematics</a>, I want to be
+              transparent that I built the puzzle engine, the concept maps, the
+              applets, the build pipeline and the first drafts of the writing
+              with the help of a large language model. I've read and checked
+              most of what it produced, the mathematical claims, the hints and
+              the wrong-answer messages, but there are almost certainly some
+              small errors still in here. I take the responsibility for any such
+              error, and I would like to hear about them. If something on one of
+              these pages contradicts what you've worked out carefully, trust
+              your own reasoning and tell me.</p>
+
+              <p>Nothing on this page calls an AI service. Your answers are saved
+              in your own browser, and nothing you write is sent anywhere.</p>
+            </section>
+
+            <section class="shell-foot__sec">
+              <h2>Using AI on these maps</h2>
+              <p>{{ page.ai_use }}</p>
+            </section>
+          </div>
+        </details>
+
+        <p class="shell-foot__licence">Contents by Subhadip Chowdhury, licensed
+        under a <a rel="license"
+        href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative
+        Commons Attribution-NonCommercial-ShareAlike 4.0 International
+        License</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>
