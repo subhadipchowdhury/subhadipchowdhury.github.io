@@ -1,83 +1,33 @@
 ---
 layout: default
 title: Home
-navigation_weight: 1
 description: Assistant Instructional Professor at the University of Chicago. Teaching, pedagogy, research, and mentoring resources.
 ---
 
-<h1 class="visually-hidden">Home</h1>
+{% comment %}
+  The home page. Styled under HOME in css/stylesheet.scss. The portrait is
+  me_368.jpg, a 368px copy of me_small.jpg for its 184px circle; link
+  previews (og:image in _includes/head.html) still use me_small.jpg. The biography
+  sits under the name, so it keeps the id of the Biography heading it
+  replaced; each section keeps the id kramdown gave its heading.
+{% endcomment %}
 
-<div class="about">
-<div class="picture">
-
-[![Subhadip Chowdhury](assets/photos/me_small.jpg)](assets/photos/)
+<section class="home-hero" id="biography">
+<a class="home-hero__portrait" href="{{ '/assets/photos/' | relative_url }}"><img src="{{ '/assets/photos/me_368.jpg' | relative_url }}" width="368" height="368" alt="Subhadip Chowdhury"></a>
+<div class="home-hero__text">
+<h1>Subhadip Chowdhury</h1>
+<p class="home-hero__bio">I am an <a href="https://mathematics.uchicago.edu/people/profile/subhadip-chowdhury/">Assistant Instructional Professor</a> in the <a href="https://mathematics.uchicago.edu/">Department of Mathematics</a> at <a href="https://www.uchicago.edu/">The University of Chicago</a> and in the <a href="https://college.uchicago.edu/academics/neubauer-phoenix-stem-scholars-program">Neubauer Phoenix STEM Scholars program</a> in the <a href="https://college.uchicago.edu/student-services/college-dean-students">Dean of Students Office</a>.</p>
+<ul class="home-contact">
+<li><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>subhadip at uchicago dot edu</span></li>
+<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Eckhart 120B, 5734 S. University Ave, Chicago, IL - 60637</span></li>
+<li><i class="fa-solid fa-file-lines" aria-hidden="true"></i><a href="{{ '/assets/CV/' | relative_url }}">Curriculum Vitae</a></li>
+</ul>
 </div>
+</section>
 
-<div class="mail">
-
-| <i class="fa-solid fa-user-tie"></i> | Assistant Instructional Professor |
-| <i class="fa-solid fa-building-columns"></i> | [The University of Chicago](https://www.uchicago.edu)  |
-|        |    |
-| <i class="fa-solid fa-envelope"></i> | `subhadip at uchicago dot edu`|
-| <i class="fa-solid fa-location-dot"></i> | Eckhart 120B |
-| <i class="fa-solid fa-signs-post"></i> | 5734 S. University Ave|
-|        |Chicago, IL - 60637|
-|        |    |
-| <i class="fa-solid fa-file-lines"></i> | [Curriculum Vitae]({{ '/assets/CV/' | relative_url }}) |
-
-</div>
-<div class="shield">
-  <div class="current">
-  
-  ![The University of Chicago](assets/logos/UChicago_seal.svg "Crescat scientia; vita excolatur")
-  </div>
-  <div class="old">
-  
-   [![The College of Wooster](assets/logos/Wooster_seal.png "Ex Uno Fonte")](https://wooster.edu/)
-   [![Bowdoin College](assets/logos/bowdoin_seal.png "Ut Aquila Versus Coelum")](https://www.bowdoin.edu/)
-   [![Indian Statistical Institute](assets/logos/isi_logo.png "भिन्नेष्वैक्यस्य दर्शनम्")](https://www.isibang.ac.in/)
-  </div>
-</div>
-
-</div>
-
-<div class='anchor'>
-
-## Biography
-
-I am an [Assistant Instructional Professor](https://mathematics.uchicago.edu/people/profile/subhadip-chowdhury/) in the [Department of Mathematics](https://mathematics.uchicago.edu/) at [The University of Chicago](https://www.uchicago.edu/) and in the [Neubauer Phoenix STEM Scholars program](https://college.uchicago.edu/academics/neubauer-phoenix-stem-scholars-program) in the [Dean of Students Office](https://college.uchicago.edu/).
-
-<div class='experience'>
-
-### Appointments ###
-
-* Assistant Instructional Professor <br> 
-  The University of Chicago, 2023 - Present
-* Visiting Assistant Professor <br> 
-  [The College of Wooster](https://wooster.edu/), 2020 - 2023
-* Visiting Assistant Professor <br> 
-  [Bowdoin College](https://www.bowdoin.edu/), 2018 - 2020
-
-</div>
-
-<div class='education'>
-
-### Education ###
-
-* Ph.D. in Mathematics, 2018<br>
-  University of Chicago
-* M.S. in Mathematics, 2014<br>
-  University of Chicago
-* B.Math.(Hons.), 2012<br>
-  [Indian Statistical Institute](https://www.isibang.ac.in/)
-
-</div>
-
-</div>
-
-<div class='anchor'>
-
-## Teaching and Pedagogy
+<section class="home-sec" aria-labelledby="teaching-and-pedagogy">
+<h2 id="teaching-and-pedagogy">Teaching and Pedagogy</h2>
+<div class="home-sec__body" markdown="1">
 
 My pedagogical interests center on designing active, discovery-based, and inclusive learning environments that engage a diverse student body. My courses emphasize constructivist, project-based learning, and collaborative problem solving. A central focus of my recent work has been revising courses so that curriculum and assessment align with mastery-based and other alternate grading approaches, built around clear learning targets, carefully structured feedback loops, and meaningful opportunities for students to revise and improve their work.
 
@@ -92,12 +42,12 @@ I am an [Associate Pedagogy Fellow](https://teaching.uchicago.edu/programs/assoc
 
 Materials from my current and past courses are accessible through the [teaching page]({{ '/teaching/' | relative_url }}). Write-ups, slides, and resources related to collaborative learning, mastery-based grading, and AI-aware pedagogy will be posted on the [pedagogy page]({{ '/pedagogy/' | relative_url }}).
 
-
 </div>
+</section>
 
-<div class='anchor'>
-
-## Research Interests
+<section class="home-sec" aria-labelledby="research-interests">
+<h2 id="research-interests">Research Interests</h2>
+<div class="home-sec__body" markdown="1">
 
 My research background is in low-dimensional topological dynamics. I am especially interested in rigidity phenomena and self-similar structures that arise from nonabelian group actions on the circle. I have also contributed to the theory of formal languages, aiming to solve combinatorial group theory problems using topological methods.
 
@@ -106,3 +56,22 @@ More broadly, I am interested in topics related to geometric group theory, compl
 I received my Ph.D. from the University of Chicago under the direction of Prof. <a href="https://math.uchicago.edu/~dannyc/">Danny <span class="lastname">Calegari</span></a>. My papers and preprints are linked on my [research page]({{ '/research/' | relative_url }}).
 
 </div>
+</section>
+
+<section class="home-sec" aria-labelledby="appointments">
+<h2 id="appointments">Appointments</h2>
+<div class="home-sec__body home-entries" markdown="0">
+<div class="home-entry"><span class="home-entry__date">2023–Present</span><img class="home-entry__seal" src="{{ '/assets/logos/UChicago_seal.svg' | relative_url }}" alt="" title="Crescat scientia; vita excolatur"><span class="home-entry__text">Assistant Instructional Professor<br>The University of Chicago</span></div>
+<div class="home-entry"><span class="home-entry__date">2020–2023</span><img class="home-entry__seal" src="{{ '/assets/logos/Wooster_seal.png' | relative_url }}" alt="" title="Ex Uno Fonte"><span class="home-entry__text">Visiting Assistant Professor<br><a href="https://wooster.edu/">The College of Wooster</a></span></div>
+<div class="home-entry"><span class="home-entry__date">2018–2020</span><img class="home-entry__seal" src="{{ '/assets/logos/bowdoin_seal.png' | relative_url }}" alt="" title="Ut Aquila Versus Coelum"><span class="home-entry__text">Visiting Assistant Professor<br><a href="https://www.bowdoin.edu/">Bowdoin College</a></span></div>
+</div>
+</section>
+
+<section class="home-sec" aria-labelledby="education">
+<h2 id="education">Education</h2>
+<div class="home-sec__body home-entries" markdown="0">
+<div class="home-entry"><span class="home-entry__date">2018</span><img class="home-entry__seal" src="{{ '/assets/logos/UChicago_seal.svg' | relative_url }}" alt="" title="Crescat scientia; vita excolatur"><span class="home-entry__text">Ph.D. in Mathematics<br>University of Chicago</span></div>
+<div class="home-entry"><span class="home-entry__date">2014</span><img class="home-entry__seal" src="{{ '/assets/logos/UChicago_seal.svg' | relative_url }}" alt="" title="Crescat scientia; vita excolatur"><span class="home-entry__text">M.S. in Mathematics<br>University of Chicago</span></div>
+<div class="home-entry"><span class="home-entry__date">2012</span><img class="home-entry__seal" src="{{ '/assets/logos/isi_logo.png' | relative_url }}" alt="" title="भिन्नेष्वैक्यस्य दर्शनम्"><span class="home-entry__text">B.Math.(Hons.)<br><a href="https://www.isibang.ac.in/">Indian Statistical Institute</a></span></div>
+</div>
+</section>
