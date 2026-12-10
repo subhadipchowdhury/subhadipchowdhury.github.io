@@ -1557,19 +1557,21 @@ ul.link-list {
    PAGE CARDS - the pages under a section page (_includes/page_cards.html),
    on Teaching and Pedagogy
 
-   One track on a phone. Above 680px, three equal tracks, or two when there
-   are two or four cards (page-cards--N, from the include), so no row ends
-   in an empty slot. The title link's ::after covers the card, so the whole
-   card is the link while the link's text stays the title alone.
+   No box: each card is its title as a link, an arrow after it, and its
+   blurb underneath. One track on a phone. Above 680px, three equal tracks,
+   or two when there are two or four cards (page-cards--N, from the
+   include), so no row ends in an empty slot. The title link's ::after
+   covers the card, so the blurb is part of the target too while the link's
+   text stays the title alone.
    ======================================================================== */
 
 .page-cards {
 	list-style: none;
 	padding: 0;
-	margin: 0.35rem 0;
+	margin: 0;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 0.6rem;
+	gap: 1.5rem 3rem;
 }
 
 @media (min-width: 681px) {
@@ -1586,23 +1588,13 @@ ul.link-list {
 .page-card {
 	position: relative;
 	margin: 0;
-	padding: 0.7rem 0.85rem 0.8rem;
-	background: var(--color-card);
-	border: 1px dashed rgba(var(--accent-rgb), 0.22); // as .course on these pages
-	border-radius: 0.35rem;
-	transition: border-color 0.2s ease;
-
-	&:hover,
-	&:focus-within {
-		border-style: solid;
-		border-color: rgba(var(--accent-rgb), 0.7);
-	}
 }
 
 .page-card__link {
 	font-family: $heading-font;
-	font-weight: 700;
-	font-size: 1.15rem;
+	font-size: 1.375rem;   // 22px
+	line-height: 1.3;
+	text-decoration: none;
 
 	&::after {
 		content: "";
@@ -1611,10 +1603,27 @@ ul.link-list {
 	}
 }
 
-.page-card__blurb {
-	margin: 0.35rem 0 0;
-	font-size: 0.95rem;
+// The arrow moves a little toward the page it leads to.
+.page-card__arrow {
+	display: inline-block;
+	transition: transform 0.2s ease;
 }
+
+.page-card:hover .page-card__arrow,
+.page-card__link:focus-visible .page-card__arrow {
+	transform: translateX(3px);
+}
+
+.page-card:hover .page-card__link {
+	color: var(--accent-hover);
+}
+
+.page-card__blurb {
+	margin: 0.25rem 0 0;
+	font-size: 1.0625rem;  // 17px
+	color: var(--color-muted);
+}
+
 
 /* ========================================================================
    RESEARCH ABSTRACTS - Lists, toggle buttons, and expandable panels

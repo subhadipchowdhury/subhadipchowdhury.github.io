@@ -1,8 +1,8 @@
 {% comment %}
   A card for each page under a section page: the pages whose parentnav is the
-  section's title, in subnav_weight order. Each card shows the page's title
-  and its blurb (front matter), falling back to its description. Styled under
-  PAGE CARDS in css/stylesheet.scss.
+  section's title, in subnav_weight order. Each card shows the page's title,
+  as a link with an arrow after it, and its blurb (front matter), falling
+  back to its description. Styled under PAGE CARDS in css/stylesheet.scss.
 
   markdown="0" keeps kramdown (parse_block_html in _config.yml) from reading
   the cards as Markdown. The page-cards--N class tells the stylesheet how
@@ -14,7 +14,7 @@
 <ul class="page-cards page-cards--{{ cards.size }}" markdown="0">
 {%- for card in cards %}
 <li class="page-card">
-<a class="page-card__link" href="{{ card.url | relative_url }}">{{ card.title }}</a>
+<a class="page-card__link" href="{{ card.url | relative_url }}">{{ card.title }}&nbsp;<span class="page-card__arrow" aria-hidden="true">→</span></a>
 <p class="page-card__blurb">{{ card.blurb | default: card.description }}</p>
 </li>
 {%- endfor %}
