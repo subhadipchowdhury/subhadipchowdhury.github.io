@@ -1,0 +1,28 @@
+# Entries under Others on the Teaching page that are not courses.
+# womp: notes from the UChicago Warmup Program (WOMP) review sessions.
+# olympiad: problem sets from Math Olympiad training camps.
+
+womp:
+-   Title: Gaussian Curvature and the Gauss-Bonnet Theorem
+    Event: WOMP 2016
+    Link: /assets/problemsets/2016WOMP.pdf
+
+-   Title: Covering Spaces and the Fundamental Group
+    Event: WOMP 2015
+    Link: /assets/problemsets/2015WOMP.pdf
+    With: Oishee Banerjee
+
+-   Title: Covering Spaces and the Fundamental Group
+    Event: WOMP 2014
+    Link: /assets/problemsets/2014WOMP.pdf
+    With: Nick Salter
+
+olympiad:
+-   Name: Indian National Math Olympiad Training Camp
+    Sets:
+    -   Year: 2010
+        Link: /assets/problemsets/2010kinmotc.pdf
+    -   Year: 2011
+        Link: /assets/problemsets/2011kinmotc.pdf
+    -   Year: 2012
+        Link: /assets/problemsets/2012kinmotc.pdf

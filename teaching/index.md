@@ -2,8 +2,8 @@
 layout: rail
 title: Teaching
 navigation_weight: 2
-has_subnav: 1
 rail_depth: 3
+lede: "Courses I have taught, with syllabi where I have them. Fuller course material is in a [shared folder](https://uchicagoedu-my.sharepoint.com/:f:/r/personal/subhadip_uchicago_edu/Documents/Courses/Shared%20Content?d=w9dc0a7358dcd472ab568571bf1fb721f&csf=1&web=1&e=0Xlm2A). Access is by request."
 description: Courses taught, syllabi, evaluations, and selected teaching resources.
 ---
 
@@ -15,108 +15,93 @@ description: Courses taught, syllabi, evaluations, and selected teaching resourc
 
 {% include section_open.html accent=true %}
 
-## Courses
+## University of Chicago <span class="heading-aside">2023–Present</span>
+{: #university-of-chicago}
 
-My course material is in a [shared folder](https://uchicagoedu-my.sharepoint.com/:f:/r/personal/subhadip_uchicago_edu/Documents/Courses/Shared%20Content?d=w9dc0a7358dcd472ab568571bf1fb721f&csf=1&web=1&e=0Xlm2A). Access is by request.
+{% include course_table.html courses=site.data.courses_uchicago %}
 
-### University of Chicago
+## The College of Wooster <span class="heading-aside">2020–2023</span>
+{: #the-college-of-wooster}
 
+{% include course_table.html courses=site.data.courses_wooster %}
 
-{% for course in site.data.courses_uchicago %}
-<div class="course">
-**{{ course.Name }} (Math {{ course.Code }})** {% for coursepage in course.Coursepages %}- [{{ coursepage.Duration }}]({{coursepage.Link}}) {% endfor %}
-</div>
-{% endfor %}
+## Bowdoin College <span class="heading-aside">2018–2020</span>
+{: #bowdoin-college}
 
+{% include course_table.html courses=site.data.courses_bowdoin %}
 
-### The College of Wooster
+## University of Chicago (Graduate Student Lecturer) <span class="heading-aside">2014–2018</span>
+{: #university-of-chicago-gsl}
 
-<div class="course-grid">
-{% for course in site.data.courses_wooster %}
-<div class="course">
-**{{ course.Name }} (Math {{ course.Code }})** {% for coursepage in course.Coursepages %}- [{{ coursepage.Duration }}]({{coursepage.Link}}) {% endfor %}
-</div>
-{% endfor %}
-</div>
+{% include course_table.html courses=site.data.courses_uchicago_gsl %}
 
-### Bowdoin College
-
-<div class="course-grid">
-{% for course in site.data.courses_bowdoin %}
-<div class="course">
-**{{ course.Name }} (Math {{ course.Code }})** {% for coursepage in course.Coursepages %}- [{{ coursepage.Duration }}]({{coursepage.Link}}) {% endfor %}
-</div>
-{% endfor %}
-</div>
-
-### University of Chicago (GSL)
-
-<div class="course-grid">
-{% comment %}Codes here are Math catalog numbers. The CodePrefix conditional
-lets an entry suppress the "Math " label by setting CodePrefix to '' in the
-data.{% endcomment %}
-{% for course in site.data.courses_uchicago_gsl %}
-<div class="course">
-**{{ course.Name }} ({% if course.CodePrefix == nil %}Math {% else %}{{ course.CodePrefix }}{% endif %}{{ course.Code }})** {% for coursepage in course.Coursepages %}- {% if coursepage.Link %}[{{ coursepage.Duration }}]({{ coursepage.Link }}){% else %}{{ coursepage.Duration }}{% endif %} {% endfor %}
-</div>
-{% endfor %}
-</div>
-
-<p></p>
 {% include section_close.html %}
 
 {% include section_open.html %}
 
-## Others
+## Other teaching
 
+
+<div class="split" markdown="1">
 
 ### Pre-Orientation Programs
 
-<div class="course-grid">
-{% for program in site.data.programs_preorientation %}
-<div class="course">
-**{{ program.Name }}** - {{ program.Terms }}
+<ul class="entry-rows split__body" markdown="0">
+{%- for program in site.data.programs_preorientation %}
+<li><span>{{ program.Name }}</span><span>{{ program.Terms }}</span></li>
+{%- endfor %}
+</ul>
+
 </div>
-{% endfor %}
-</div>
+
+<div class="split" markdown="1">
 
 ### Teaching Assistant
 
-<div class="course-grid">
-{% for course in site.data.nonteaching_courses_uchicago %}
-{% assign instructor_parts = course.Instructor | split: ' ' %}
-<div class="course">
-<strong>{{ course.Role }}</strong> for <strong>{{ course.Name }} (Math {{ course.Code }})</strong>, taught by Professor {% if course.Homepage %}<a href="{{ course.Homepage }}">{% endif %}{% for part in instructor_parts %}{% if forloop.last %}<span class="lastname">{{ part }}</span>{% else %}{{ part }} {% endif %}{% endfor %}{% if course.Homepage %}</a>{% endif %} - {% if course.Link %} [{{ course.Duration }}]({{ course.Link }}) {% else %} {{ course.Duration }} {% endif %}
+<ul class="entry-rows split__body" markdown="0">
+{%- for course in site.data.nonteaching_courses_uchicago %}
+<li><span>{{ course.Role }} for {{ course.Name }} (Math {{ course.Code }}), taught by Professor {% if course.Homepage %}<a href="{{ course.Homepage }}">{% endif %}{% include lastname.html name=course.Instructor %}{% if course.Homepage %}</a>{% endif %}</span><span>{% if course.Link %}<a href="{{ course.Link }}">{{ course.Duration }}</a>{% else %}{{ course.Duration }}{% endif %}</span></li>
+{%- endfor %}
+</ul>
 
 </div>
-{% endfor %}
-</div>
+
+<div class="split" markdown="1">
 
 ### UChicago Warmup Program
 
+<div class="split__body" markdown="1">
+
 These are notes from [Math review sessions](https://math.uchicago.edu/womp/) for incoming grad students at UChicago.
 
-<div class="course-grid">
-<div class="course">
-<strong>Gaussian Curvature and the Gauss-Bonnet Theorem</strong> - [WOMP 2016](/assets/problemsets/2016WOMP.pdf)
+<ul class="entry-rows" markdown="0">
+{%- for note in site.data.teaching_other.womp %}
+<li><span>{{ note.Title }}</span><span><a href="{{ note.Link }}">{{ note.Event }}</a>{% if note.With %}, with {% include lastname.html name=note.With %}{% endif %}</span></li>
+{%- endfor %}
+</ul>
+
 </div>
-<div class="course">
-<strong>Covering Spaces and the Fundamental Group</strong> - [WOMP 2015](/assets/problemsets/2015WOMP.pdf), with Oishee <span class="lastname">Banerjee</span>
+
 </div>
-<div class="course">
-<strong>Covering Spaces and the Fundamental Group</strong> - [WOMP 2014](/assets/problemsets/2014WOMP.pdf), with Nick <span class="lastname">Salter</span>
-</div>
-</div>
+
+<div class="split" markdown="1">
 
 ### Math Olympiad Training
 
+<div class="split__body" markdown="1">
+
 These are old problem sets from Math Olympiad training camps for high school students in Karnataka, India.
 
-<div class="course">
-<strong>Indian National Math Olympiad Training Camp</strong> - [2010](/assets/problemsets/2010kinmotc.pdf) - [2011](/assets/problemsets/2011kinmotc.pdf) - [2012](/assets/problemsets/2012kinmotc.pdf)
+<ul class="entry-rows" markdown="0">
+{%- for camp in site.data.teaching_other.olympiad %}
+<li><span>{{ camp.Name }}</span><span>{% for set in camp.Sets %}<a href="{{ set.Link }}">{{ set.Year }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</span></li>
+{%- endfor %}
+</ul>
+
 </div>
 
-<p></p>
+</div>
+
 {% include section_close.html %}
 
 

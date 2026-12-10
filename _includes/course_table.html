@@ -1,0 +1,23 @@
+{% comment %}
+  A table of courses: the course, its number, and the terms I taught it, each
+  term linked to its syllabus where there is one. Styled under COURSE TABLES
+  in css/stylesheet.scss.
+
+  On a phone the stylesheet stacks each row. A table restyled with display
+  can lose its table semantics in some screen readers, so the roles say what
+  each element is whatever the CSS does.
+
+  markdown="0" keeps kramdown (parse_block_html in _config.yml) out of it.
+
+  {% include course_table.html courses=site.data.courses_uchicago %}
+{% endcomment %}
+<table class="course-table" role="table" markdown="0">
+<thead role="rowgroup">
+<tr role="row"><th scope="col" role="columnheader">Course</th><th scope="col" role="columnheader">Math</th><th scope="col" role="columnheader">Terms</th></tr>
+</thead>
+<tbody role="rowgroup">
+{%- for course in include.courses %}
+<tr role="row"><th scope="row" role="rowheader">{{ course.Name }}</th><td role="cell" class="course-table__code">{% if course.CodePrefix == nil %}{{ course.Code }}{% else %}{{ course.CodePrefix }}{{ course.Code }}{% endif %}</td><td role="cell" class="course-table__terms">{% for coursepage in course.Coursepages %}{% if coursepage.Link %}<a href="{{ coursepage.Link }}">{{ coursepage.Duration }}</a>{% else %}<span class="course-table__unlinked">{{ coursepage.Duration }}</span>{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
