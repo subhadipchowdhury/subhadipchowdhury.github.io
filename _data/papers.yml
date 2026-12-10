@@ -1,14 +1,18 @@
 - title: Ziggurat fringes are self-similar
   comment: Ergodic Theory and Dynamical Systems, (2017), 37, 739–757
   type: published
+  abstract: >-
+    In this paper, we give explicit formulae for fringe lengths of the Calegari-Walker Ziggurats – i.e. graphs of extremal rotation numbers associated to positive words in free groups. These formulae reveal (partial) integral projective self-similarity in ziggurat fringes, which are low-dimensional projections of characteristic polyhedra on the bounded cohomology of free groups. This explains phenomena observed experimentally by Gordenko and Calegari-Walker.
   links:
     pdf: /assets/papers/selfsimilar.pdf
     arXiv: https://arxiv.org/abs/1503.04227
     journal: https://doi.org/10.1017/etds.2015.75
     
-- title: A topological proof that O<sub>2</sub> is 2-MCFL
+- title: A Topological proof that O<sub>2</sub> is 2-MCFL
   comment: Preprint
   type: preprint
+  abstract: >-
+    In this paper, we give a new proof of Salvati's theorem that the group language O<sub>2</sub> is 2 multiple context free using homology theory. Unlike Salvati's proof, our arguments do not use any idea specific to two dimensions. This raises the possibility that the argument might generalize to O<sub>n</sub>.
   links:
     pdf: /assets/papers/O2_is_a_2_mcfl.pdf
     arXiv: https://arxiv.org/abs/1710.04597
