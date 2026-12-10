@@ -1690,6 +1690,15 @@ ul.link-list {
 	}
 }
 
+// A flex container hands its hover underline to every child, the chevron
+// included, and the chevron would turn its underline with it. As an
+// inline-block inside an inline-block button, the chevron is an atomic
+// inline, which an underline skips. The 2rem line keeps the target height.
+button.abstract-toggle {
+	display: inline-block;
+	line-height: 2rem;
+}
+
 // The chevron, on the button and on a details summary that uses the class.
 button.abstract-toggle::after,
 summary.abstract-toggle::after {
