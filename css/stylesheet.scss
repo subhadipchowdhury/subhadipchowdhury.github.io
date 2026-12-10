@@ -1821,14 +1821,20 @@ button.abstract-toggle[aria-expanded="true"]::after,
 		font-weight: 700;
 	}
 
+	// A faint underline as well as the colour: the link colour alone is too
+	// close to the text's for a reader who cannot tell the two apart (WCAG
+	// 1.4.1), in either theme.
 	a {
 		font-family: inherit;
 		font-weight: inherit;
 		color: var(--cv-link);
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--cv-link) 40%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
 
 		&:hover {
-			text-decoration: underline;
+			text-decoration-color: currentColor;
 		}
 	}
 
@@ -2135,6 +2141,11 @@ button.abstract-toggle[aria-expanded="true"]::after,
 			color: #211e1a;
 			font-size: 10.5pt;
 
+			// Paper has no links to tell apart, so no underlines, as in the PDF.
+			a {
+				text-decoration: none;
+			}
+
 			// Dark mode must not follow the document onto paper.
 			h2.section,
 			h3.subsec,
@@ -2203,7 +2214,7 @@ button.abstract-toggle[aria-expanded="true"]::after,
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.125rem;
 	}
 
 	li {
@@ -2211,8 +2222,11 @@ button.abstract-toggle[aria-expanded="true"]::after,
 		padding: 0;
 	}
 
+	// A one-line entry is at least 24px tall, the smallest target WCAG 2.5.8
+	// allows, with the padding doing what the list's gap did before.
 	a {
 		display: block;
+		padding: 0.2rem 0;
 		color: var(--nav-link);
 		text-decoration: none;
 
@@ -2228,9 +2242,9 @@ button.abstract-toggle[aria-expanded="true"]::after,
 
 	// An h3 sits indented under its h2.
 	ul ul {
-		margin-top: 0.4rem;
+		margin-top: 0.15rem;
 		padding-left: 0.75rem;
-		gap: 0.4rem;
+		gap: 0.15rem;
 		font-size: 0.96em;
 	}
 }
