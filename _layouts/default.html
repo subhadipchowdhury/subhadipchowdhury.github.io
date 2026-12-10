@@ -6,15 +6,14 @@ layout: compress
 <html lang="en">
   {% include head.html %}
   {% comment %}
-    style-variant-a is the card treatment of the section pages, which are the
-    pages on _layouts/rail.html. has-rail widens the card and makes it the
-    grid a side rail sits in: those pages, and a page that writes its own
-    rail (the CV, the how-to guide) and sets rail: true.
+    has-rail makes .main-wrapper the grid a side rail sits in, for a page
+    that writes its own rail (the CV, the how-to guide) and sets rail: true.
+    The pages on _layouts/rail.html lay theirs out in .rail-layout.
   {% endcomment %}
-  <body class="page-{{ page.title | downcase | replace: ' ', '-' }}{% if page.layout == "rail" %} style-variant-a{% endif %}{% if page.layout == "rail" or page.rail %} has-rail{% endif %}">
+  <body class="page-{{ page.title | downcase | replace: ' ', '-' }}{% if page.rail %} has-rail{% endif %}">
     <header class="site-header">
       <div class="site-header__inner">
-        <h1><a href="{{ '/' | relative_url }}">Subhadip Chowdhury</a></h1>
+        <p class="site-title"><a href="{{ '/' | relative_url }}">{% include lastname.html name="Subhadip Chowdhury" %}</a></p>
         <div class="header-actions">
           {% include navigation.html %}
         </div>

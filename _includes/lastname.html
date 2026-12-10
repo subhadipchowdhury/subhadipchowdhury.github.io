@@ -1,0 +1,6 @@
+{%- comment -%}
+  A person's name with its last word in small caps (styled as .lastname):
+  {% include lastname.html name="Lucy Wickham" %}
+{%- endcomment -%}
+{%- assign parts = include.name | split: ' ' -%}
+{%- for part in parts -%}{%- if forloop.last -%}<span class="lastname">{{ part }}</span>{%- else -%}{{ part }} {% endif -%}{%- endfor -%}

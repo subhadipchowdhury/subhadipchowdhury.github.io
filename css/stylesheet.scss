@@ -1,97 +1,105 @@
---- 
+---
 ---
 
 /* ========================================================================
    FONT DEFINITIONS
-   
-   SCSS Variables store reusable values. Here we define fonts that will be
-   used throughout the site. Using variables makes it easy to change fonts
-   globally - just update them here instead of searching the entire file.
+
+   Reading text is the brand serif: body copy, headings, the site title.
+   The brand sans is for the parts you operate rather than read: the
+   navigation, the footer, labels, buttons and table heads. The brand has
+   no monospace; IBM Plex Mono is loaded in _includes/head.html.
+
+   UChicago Serif comes in 400, 600 and 700 (UChicagoSerif.css), one
+   family. The sans comes as one family per weight, so its weight is in the
+   family name and font-weight stays normal wherever these are used.
    ======================================================================== */
 
-$heading-font: "UChicagoSerif", serif;                      // Serif font for h1, h2, h3, etc.
-$base-font: "UChicagoSansSerif-Regular", sans-serif;        // Default font for body text
-$base-font-light: "UChicagoSansSerif-Light", sans-serif;    // Light weight variant
-$base-font-semibold: "UChicagoSansSerif-SemiBold", sans-serif; // SemiBold variant
-$base-font-bold: "UChicagoSansSerif-Bold", sans-serif;      // Bold variant
-$nav-font: "UChicagoSansSerif-Bold", sans-serif;            // Navigation font (bold)
-$code-font: "IBM Plex Mono", ui-monospace, monospace;       // Monospace for code, filenames, figures
-                                                            // (the brand has no mono; loaded in _includes/head.html)
+$heading-font: "UChicagoSerif", Georgia, serif;                // Headings and the site title
+$body-font: "UChicagoSerif", Georgia, serif;                   // Reading text
+$base-font: "UChicagoSansSerif-Regular", system-ui, sans-serif;          // UI text
+$base-font-light: "UChicagoSansSerif-Light", system-ui, sans-serif;      // Light weight variant
+$base-font-semibold: "UChicagoSansSerif-SemiBold", system-ui, sans-serif; // SemiBold variant
+$base-font-bold: "UChicagoSansSerif-Bold", system-ui, sans-serif;        // Bold variant
+$nav-font: "UChicagoSansSerif-SemiBold", system-ui, sans-serif;          // Navigation
+$code-font: "IBM Plex Mono", ui-monospace, monospace;                    // Code, filenames, figures
 
 
 /* ========================================================================
    COLOR PALETTE - University of Chicago Branding
-   
-   These colors are part of the University of Chicago's official brand,
-   stored as SCSS variables. They feed the runtime THEME TOKENS below (the
-   CSS custom properties), which are what the rest of the file actually uses.
-   Update a brand color here and it flows through both light and dark modes.
+
+   Brand colors as compile-time constants. They feed the runtime THEME
+   TOKENS below, which are what the rest of the file uses.
    ======================================================================== */
 
-// Primary colors - main brand colors used for headings, borders, etc.
-$uchicago-maroon: #800000;          // Pantone 202C - deep red/maroon (main color)
-$uchicago-light-greystone: #D9D9D9; // Light gray - used for page background
-$uchicago-dark-greystone: #737373;  // Dark gray - used for footer background
-$uchicago-webfont: #333;            // Dark gray for body text
-
-// Secondary colors - used for accents and hover states
-$uchicago-lightlake: #3EB1C8; // Light blue - used for hover effects
-$uchicago-darklake: #002A3A;  // Dark blue - used for navigation hover
-
-// Neutrals
+$uchicago-maroon: #800000;          // Pantone 202C, the accent in light mode
+$uchicago-lightlake: #3EB1C8;       // the accent in dark mode
+$uchicago-darklake: #002A3A;        // focus ring in light mode
 $uchicago-white: #ffffff;
+
+/* ========================================================================
+   LAYOUT
+
+   One container for the header, the page and the footer, so all three
+   share a left edge at every width. The width is the container's, never
+   the text's: text inside it fills the column it is given.
+   ======================================================================== */
+
+$container: 1120px;     // header, page and footer
+$gutter: 2.5rem;        // side padding of the container
+$gutter-phone: 1.25rem; // the same below 700px
 
 /* ========================================================================
    THEME TOKENS - Runtime-swappable colors (light + dark)
 
-   The SCSS variables above are compile-time constants and cannot change
-   in the browser. To support a dark mode toggle, the themeable colors are
-   exposed as CSS custom properties. Light values are pulled from the
-   UChicago SCSS palette (so light mode is unchanged); the dark overrides
-   live under html[data-theme="dark"], which the toggle button sets.
+   CSS custom properties, so the toggle can swap them in the browser. The
+   dark values live under html[data-theme="dark"], which the inline script
+   in head.html sets before first paint.
+
+   The page is one white plane: no grey page behind a white card. Boxes
+   that need to stand apart (a callout, a figure's paper) use --color-card,
+   a warm off-white, and hairlines use --border-color.
+
+   The lab engine (teaching/labs/engine) reads eight of these by name:
+   --color-text, --color-muted, --color-surface, --color-card, --accent,
+   --accent-rgb, --border-color, --focus-ring. Rename none of them.
 
    --accent-rgb holds the accent as raw "R, G, B" components so it can be
    used inside rgba(var(--accent-rgb), alpha) for translucent borders/fills.
    ======================================================================== */
 
 :root {
-  --color-bg:        #{$uchicago-light-greystone}; // page background
-  --color-surface:   #{$uchicago-white};           // content card / header / nav
-  --color-card:      rgba(255, 255, 255, 0.82);    // translucent list cards
-  --color-text:      #{$uchicago-webfont};         // body text
-  --color-muted:     #4D4D4D;                       // subordinate headings
-  --accent:          #{$uchicago-maroon};          // links, headings, borders
-  --accent-rgb:      128, 0, 0;                     // accent as rgb components
-  --tint-rgb:        217, 217, 217;                 // subtle section wash
-  --nav-link:        #{$uchicago-darklake};        // nav item text
-  --nav-hover:       #{$uchicago-lightlake};       // nav hover text color
-  --nav-fill:        #{$uchicago-darklake};        // hover block behind text
-  --footer-bg:       #{$uchicago-dark-greystone};
-  --footer-text:     #{$uchicago-white};
-  --stripe:          #eee;                          // table odd rows
-  --code-bg:         #ddd;                           // inline code background
-  --border-color:    rgba(0, 42, 58, 0.12);         // subtle dividers
-  --focus-ring:      #{$uchicago-darklake};         // keyboard focus outline; 3:1 or better
-                                                    // on the card, the page and the footer
+  --color-bg:        #{$uchicago-white};  // the page
+  --color-surface:   #{$uchicago-white};  // header, menus, the lab bar
+  --color-card:      #faf8f5;              // tinted box on the page
+  --color-text:      #1f1f1f;              // reading text and h1
+  --color-muted:     #5c5c5c;              // secondary text; 6.6:1 on white
+  --accent:          #{$uchicago-maroon};  // links, h2, the current nav item
+  --accent-hover:    #5c0000;              // a hovered link
+  --accent-rgb:      128, 0, 0;            // accent as rgb components
+  --tint-rgb:        217, 217, 217;        // subtle wash
+  --nav-link:        #2b2b2b;              // navigation and footer controls
+  --stripe:          #faf8f5;              // table row wash, where one is used
+  --code-bg:         #f3f0eb;              // inline code
+  --border-color:    #ebe7e1;              // hairlines
+  --rule-strong:     #d9d3ca;              // a table head's rule, a pill's border
+  --focus-ring:      #{$uchicago-darklake}; // keyboard focus outline; 3:1 or better
 }
 
 html[data-theme="dark"] {
-  --color-bg:        #151515;
-  --color-surface:   #232323;
-  --color-card:      rgba(255, 255, 255, 0.045);
+  --color-bg:        #161616;
+  --color-surface:   #161616;
+  --color-card:      #1f1e1d;
   --color-text:      #e4e4e4;
   --color-muted:     #a8a8a8;
-  --accent:          #3EB1C8;   // lake blue reads far better than maroon on dark
+  --accent:          #{$uchicago-lightlake}; // lake blue reads far better than maroon on dark
+  --accent-hover:    #6fcfe0;
   --accent-rgb:      62, 177, 200;
   --tint-rgb:        255, 255, 255;
   --nav-link:        #d2d2d2;
-  --nav-hover:       #6fcfe0;
-  --nav-fill:        #0e4653;   // deep lake so light-lake text stays legible
-  --footer-bg:       #0f0f0f;
-  --footer-text:     #cfcfcf;
-  --stripe:          rgba(255, 255, 255, 0.05);
-  --code-bg:         #333333;
+  --stripe:          rgba(255, 255, 255, 0.04);
+  --code-bg:         #2a2a2a;
   --border-color:    rgba(255, 255, 255, 0.12);
+  --rule-strong:     rgba(255, 255, 255, 0.22);
   --focus-ring:      #6fcfe0;
 }
 
@@ -101,159 +109,186 @@ html[data-theme="dark"] {
 
 html,
 body {
-  margin: 0;  // Remove default browser margins
-  padding: 0; // Remove default browser padding
+  margin: 0;
+  padding: 0;
 }
 
 html {
   width: 100%;
   height: 100%;
-  // Fill the entire viewport with the themeable page background color
   background-color: var(--color-bg);
 }
 
 body {
   background-color: var(--color-bg);
-  color: var(--color-text);           // Default text color
-  font-size: 1rem;                    // Base font size (16px)
-  font-family: $base-font;            // Use UChicago Sans Serif Regular
-  font-optical-sizing: auto;          // Let the browser optimize font rendering
-  font-weight: normal;                // Weight handled by font-family name
-  line-height: 1.25;                  // Space between lines - helps readability
+  color: var(--color-text);
+  font-family: $body-font;
+  font-size: 1.125rem;                // 18px reading text
+  font-optical-sizing: auto;
+  font-weight: normal;
+  line-height: 1.55;
   transition: background-color 0.3s ease, color 0.3s ease; // Smooth theme switch
 }
 
+// The serif has a real 600; the sans carries its weight in the family name.
 strong,
 b {
-	font-family: $base-font-bold;
-	font-weight: normal;
-}
-
-body.is-scrolled {
-	.site-header {
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
-	}
-
-	.site-header__inner {
-		min-height: 3.1rem;
-		padding-top: 0.12rem;
-		padding-bottom: 0.08rem;
-	}
-
-	.site-header h1 {
-		font-size: 1.25rem;
-		padding-bottom: 0;
-	}
-
-	nav#nav-main ul li a {
-		padding-top: 0.08em;
-		padding-bottom: 0.08em;
-	}
+	font-weight: 600;
 }
 
 /* ========================================================================
    ACCESSIBILITY CLASS
-   
+
    .visually-hidden hides content from the visible page but keeps it
-   available to screen readers. This is useful for accessibility when
-   you need content that's not visually displayed but important for users
-   with assistive technologies.
+   available to screen readers.
    ======================================================================== */
+
 .visually-hidden {
-	position: absolute;      // Remove from document flow
+	position: absolute;
 	width: 1px;
 	height: 1px;
 	padding: 0;
 	margin: -1px;
-	overflow: hidden;        // Hide anything that doesn't fit
-	clip: rect(0, 0, 0, 0); // Clip to zero-size rectangle
-	white-space: nowrap;     // Prevent text wrapping
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
 	border: 0;
 }
 
 /* ========================================================================
    LINK STYLES
-   
-   Defines how links (anchors) look on the page. The '&' symbol refers to
-   the current selector, so '&:hover' means "when a link is hovered over".
+
+   Links keep the font of the text they sit in and carry a faint underline,
+   so a link reads as a link without a change of weight or family.
    ======================================================================== */
+
 a {
-  text-decoration: none;         // Remove default underline
-  font-family: $base-font-semibold;
-  font-optical-sizing: auto;
-  font-weight: normal;           // Weight handled by font-family name
-  color: var(--accent);       // Brand accent color
-  transition: color 0.2s ease;   // Keeps pace with a theme switch
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--accent-rgb), 0.28);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 
   &:hover {
-    // When user hovers over a link, add a dotted underline
-    text-decoration: underline dotted;
+    color: var(--accent-hover);
+    text-decoration-color: currentColor;
   }
 }
 
+:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
 /* ========================================================================
-   HEADING STYLES (h2, h3, h4)
-   
-   Headings use the special serif font and brand color. Different heading
-   levels have different sizes to create visual hierarchy.
+   HEADING STYLES
+
+   One serif, one weight: the hierarchy is size and color. The page title
+   is black; a section heading is in the accent.
    ======================================================================== */
-h2, h3, h4 {
-  color: var(--accent);
-  font-family: $heading-font;  // Use fancy serif font for headings
+
+h1, h2, h3, h4 {
+  font-family: $heading-font;
+  font-weight: normal;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 3.25rem;   // 52px
+  line-height: 1.1;
+  color: var(--color-text);
 }
 
 h2 {
-  font-weight: 800;    // Very bold
-  font-size: 1.5rem;   // 1.5 times the base font size
+  margin: 3rem 0 1rem;
+  font-size: 1.875rem;  // 30px
+  line-height: 1.2;
+  color: var(--accent);
 }
 
 h3 {
-  font-weight: 700;    // Bold
-  font-size: 1.3rem;
-  text-align: right;   // Right-align h3 headings
+  margin: 2rem 0 0.6rem;
+  font-size: 1.375rem;  // 22px
+  line-height: 1.25;
+  color: var(--color-text);
 }
 
 h4 {
-  font-weight: 600;    // Semi-bold
-  font-size: 1.2rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+// Something said beside a heading rather than in it, such as an
+// institution's years on Teaching: small, in the sans, grey.
+.heading-aside {
+	margin-left: 0.35em;
+	font-family: $base-font-semibold;
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	color: var(--color-muted);
+	white-space: nowrap;
+}
+
+@media all and (max-width: 700px) {
+	h1 { font-size: 2.5rem; }
+	h2 { font-size: 1.625rem; }
 }
 
 /* ========================================================================
    LIST STYLES
    ======================================================================== */
+
 ul, ol {
-  padding-left: 1em;   // Indent lists from the left
+  padding-left: 1.25em;
 }
 
 ol li {
-  padding-left: 0.5em; // Additional padding for ordered list items
+  padding-left: 0.25em;
 }
 
 /* ==========================================================================
-   Main wrapper (content card)
+   Main wrapper
+
+   The page column. No card: the page is one plane, and the header and the
+   footer are separated from it by hairlines.
    ========================================================================== */
 
 .main-wrapper {
   width: 100%;
-  max-width: 960px;
-  margin: 2.5rem auto 3rem;
-  padding: 2.5rem 2rem 3rem;
-  background-color: var(--color-surface); // “card” on the page background
-  border-radius: 0.75rem;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+  max-width: $container;
+  margin: 0 auto;
+  padding: 3.5rem $gutter 5rem;
   box-sizing: border-box;
-  transition: background-color 0.3s ease;
 }
 
+// The lab, applet and map pages keep their own measure (engine/shell.css,
+// "One measure, 1076px"): 1140px less 2rem a side, shared with their bar
+// and footer. Their spacing is what it was before the redesign.
+.shell-page .main-wrapper {
+  margin: 2.5rem auto 3rem;
+  padding: 2.5rem 2rem 3rem;
+}
+
+@media all and (max-width: 700px) {
+	body:not(.shell-page) .main-wrapper {
+		padding: 2.25rem $gutter-phone 3.5rem;
+	}
+}
 
 /* ==========================================================================
-   Header & site title 
+   Header & site title
+
+   The name on the left in the accent, surname in small caps; the
+   navigation on the right. Sticky, and slimmer once the page has scrolled
+   (javascript/navigation.js sets body.is-scrolled).
    ========================================================================== */
 
 .site-header {
-  font-family: $heading-font;
-  width: 100%;
-  background-color: var(--color-surface);
+	width: 100%;
+	background-color: var(--color-surface);
 	position: sticky;
 	top: 0;
 	z-index: 20;
@@ -262,43 +297,67 @@ ol li {
 
 	.site-header__inner {
 		display: flex;
-		flex-direction: row;
+		flex-flow: row nowrap;
 		justify-content: space-between;
 		align-items: center;
+		gap: 0.75rem 2rem;
 		width: 100%;
-		max-width: 960px;
+		max-width: $container;
 		margin: 0 auto;
-		min-height: 5.1rem;
-		padding: 0.75rem 2rem 0.5rem;
+		padding: 1.375rem $gutter;
 		box-sizing: border-box;
-		transition: min-height 0.3s ease, padding 0.3s ease;
+		transition: padding 0.3s ease;
 		position: relative;
 	}
 
-  h1 {
-    font-size: 1.75rem;
-	margin: 0;
-	padding: 0 0 0.25rem 0;
-	font-weight: 600;
-	transition: font-size 0.3s ease, padding 0.3s ease;
-	white-space: nowrap;       // Keep name on one line
-	flex-shrink: 0;            // Don't let flexbox compress the name
-  }
-
-  a:hover {
-    text-decoration: none;
-  }
+	a:hover {
+		text-decoration: none;
+	}
 }
 
-// A jump to an anchor stops this far below the top of the window, clear of
-// the sticky header (5.1rem tall at the top of a page, 3.1rem once scrolled).
-// Lab pages have a bar of their own and are left alone.
+// Not a heading: the page's own title is its h1.
+.site-title {
+	margin: 0;
+	font-family: $heading-font;
+	font-size: 1.625rem;      // 26px
+	line-height: 1.2;
+	letter-spacing: 0.005em;
+	white-space: nowrap;      // Keep the name on one line
+	flex-shrink: 0;
+	transition: font-size 0.3s ease;
+
+	a {
+		color: var(--accent);
+		text-decoration: none;
+	}
+
+	.lastname {
+		font-weight: 600;
+		letter-spacing: 0.03em;
+	}
+}
+
+body.is-scrolled {
+	.site-header {
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+	}
+
+	.site-header__inner {
+		padding-top: 0.6rem;
+		padding-bottom: 0.6rem;
+	}
+
+	.site-title {
+		font-size: 1.3rem;
+	}
+}
+
+// Where a jump to an anchor stops: below the sticky header.
 $header-clearance: 6rem;
 
 body:not(.shell-page) [id] {
 	scroll-margin-top: $header-clearance;
 }
-
 
 /* ==========================================================================
    HEADER ACTIONS - Wrapper holding the nav and the mobile menu trigger
@@ -311,20 +370,18 @@ body:not(.shell-page) [id] {
 	gap: 0.5rem;
 }
 
-
 /* ==========================================================================
    THEME TOGGLE
 
-   Kept out of the header, which had no room for it beside five nav items.
-   _includes/theme_toggle.html renders the button twice: as a pill in the
-   footer and as the last item of the mobile menu. The footer pill hides at
-   900px, exactly where the mobile menu takes over, so only one of the two is
-   on the page (and in the tab order) at a time.
+   _includes/theme_toggle.html renders the button: as a pill in the site
+   footer, as the last item of the mobile menu, and in the lab pages' bar
+   (styled in engine/shell.css). The footer pill hides at 900px, exactly
+   where the mobile menu takes over, so only one of the two is on the page
+   (and in the tab order) at a time.
 
-   Icon and label both name the theme you are switching to, and both swap on
-   html[data-theme], which the inline script in head.html sets before first
-   paint. No flash, and no dependence on javascript/theme.js to draw the
-   correct state.
+   Icon and label both name the theme you are switching to, and both swap
+   on html[data-theme], which the inline script in head.html sets before
+   first paint. The footer and menu show the label alone.
    ========================================================================== */
 
 .theme-toggle {
@@ -335,8 +392,8 @@ body:not(.shell-page) [id] {
 	justify-content: center;
 	gap: 0.5em;
 	cursor: pointer;
-	font-family: $nav-font;
-	font-weight: normal; // Weight handled by font-family name (Bold)
+	font-family: $base-font;
+	font-weight: normal;
 	line-height: 1;
 	background: transparent;
 	border: 0;
@@ -361,20 +418,24 @@ html[data-theme="dark"] .theme-toggle {
 	.theme-toggle__label--to-light { display: inline-block; }
 }
 
-// Footer pill. The footer is dark in both themes, so the border and the hover
-// wash are white-alpha rather than the usual tokens, which would invert.
+.theme-toggle--footer,
+.theme-toggle--menu {
+	i { display: none !important; }
+}
+
 .theme-toggle--footer {
 	flex-shrink: 0;
-	padding: 0.55em 1.1em;
-	font-size: 0.85rem;
-	color: var(--footer-text);
-	border: 1px solid rgba(255, 255, 255, 0.3);
+	min-height: 2.25rem;
+	padding: 0.5rem 1rem;
+	font-size: 0.8125rem;   // 13px, the footer's size
+	color: var(--nav-link);
+	border: 1px solid var(--rule-strong);
 	border-radius: 999px;
-	transition: background-color 0.25s ease, border-color 0.25s ease;
+	transition: border-color 0.2s ease, color 0.2s ease;
 
 	&:hover {
-		background-color: rgba(255, 255, 255, 0.12);
-		border-color: rgba(255, 255, 255, 0.55);
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 }
 
@@ -386,375 +447,269 @@ html[data-theme="dark"] .theme-toggle {
 }
 
 // Mobile-menu item. nav#nav-mobile is display:none above 900px, so this
-// variant needs no breakpoint of its own. It matches the menu links it sits
-// under, including their hover swap.
+// variant needs no breakpoint of its own.
 .nav-mobile__theme {
 	border-top: 1px solid var(--border-color);
 }
 
 .theme-toggle--menu {
 	width: 100%;
+	min-height: 2.75rem;
 	padding: 10px 30px;
 	box-sizing: border-box;
-	font-size: 1em;
+	font-size: 0.9375rem;
 	color: var(--nav-link);
 
 	&:hover {
-		color: #A5D3DB;      // Light blue text
-		background: #3A494C; // Dark gray background
+		color: var(--accent);
 	}
 }
 
 /* ==========================================================================
    NAVIGATION - Main horizontal menu (desktop only)
 
-   The main navigation appears as a horizontal menu on desktop browsers.
-   It includes a dropdown submenu feature that appears on hover.
+   Five plain links in the sans. The current page's link is in the accent
+   with a 2px rule under it. No dropdowns: the pages under Teaching and
+   Pedagogy are linked from those pages.
    ========================================================================== */
 
-nav{
-	margin-right: 0;
-}
-
-nav#nav-main ul{
-	padding-left: 0em;
-	list-style: none;          // Remove bullet points
+nav#nav-main ul {
+	list-style: none;
 	margin: 0;
-	display: flex;             // Use flexbox for horizontal layout
-	flex-flow: row nowrap;     // Items flow horizontally, don't wrap
-	justify-content: flex-end;     // Cluster nav items to the right
+	padding: 0;
+	display: flex;
+	flex-flow: row wrap;
+	justify-content: flex-end;
+	gap: 0.375rem 1.75rem;
 
-	li{
-		display: inline-block;
-		margin-left: 0.3em;
-		margin-right: 0.3em;
-		list-style-type:none;
-		a{
-			font-family: $nav-font;
-			font-weight: normal; // Weight handled by font-family name (Bold)
-			font-size: 1em;
-			color: var(--nav-link);
-			padding: 0.4em 0.75em;
-			display: block;
-			position: relative;
-			transition: color 0.25s ease, padding 0.3s ease;
-
-			
-			&:after{
-				position: absolute;
-				bottom: 0;
-				left: 0;
-				right: 0;
-				margin: 0;
-				width: 0%;
-				content: '.';
-				color: transparent;
-				background: #aaa;
-				height: 1px;
-				text-align: left;
-				opacity: 0;
-			}
-			
-			&:hover{
-				color: var(--nav-hover);
-				text-decoration: none;
-				z-index: 1;
-			}
-			
-			// When hovering, animate the underline
-			&:hover:after{
-				z-index: -10;
-				animation: navfill 0.25s forwards; // Trigger animation
-				opacity: 1;                        // Make visible
-			}
-
-			// Show active page with accent border
-			&.active{
-				border-bottom: 1.5px solid var(--accent);
-			}
-			
-			
-		}
-		
-		// Show dropdown menu when parent <li> is hovered, or holds the focus:
-		// visibility: hidden takes the subnav links out of the tab order, so
-		// without :focus-within a keyboard could never reach them
-		&:hover > ul,
-		&:focus-within > ul{
-			visibility: visible;   // Make submenu visible
-			opacity: 1;            // Fade it in
-		}
-		
-		ul{
-			display: flex;
-			flex-flow: column nowrap;
-			justify-content: flex-start;
-			word-spacing: 0.15em;
-			
-			list-style: none;
-			margin: 0;
-			padding: 0;
-			
-			visibility: hidden;
-			opacity: 0;
-			position: absolute;
-			z-index: 999;
-			transition: opacity 0.2s linear, visibility 0.2s linear;	
-			
-			background-color: var(--color-surface);
-			border-left: 3px solid var(--accent);
-			border-bottom: 3px solid var(--accent);
-		}
+	li {
+		margin: 0;
+		padding: 0;
 	}
-}
 
-@media all and (max-width: 1280px) {
-	.site-header h1{
-		font-size: 1.5rem;
+	a {
+		display: block;
+		padding: 0.25rem 0;
+		font-family: $nav-font;
+		font-size: 0.875rem;   // 14px
+		letter-spacing: 0.01em;
+		color: var(--nav-link);
+		text-decoration: none;
+		transition: color 0.2s ease;
+
+		&:hover {
+			color: var(--accent);
+		}
+
+		&.active {
+			color: var(--accent);
+			box-shadow: inset 0 -2px 0 var(--accent);
+		}
 	}
 }
 
 @media all and (max-width: 900px) {
-	.site-header__inner {
-		min-height: 3.9rem;
-		padding-top: 0.55rem;
-		padding-bottom: 0.35rem;
-	}
-
-	.site-header h1 {
-		font-size: 1.3rem;
-		padding-bottom: 0;
-	}
-
-	nav#nav-main{
+	nav#nav-main {
 		display: none;
 	}
 }
 
-@keyframes navfill {
-	0% {
-		width: 0%;   // Start with no width
-		height: 1px;
-	}
-	50% {
-		width: 100%; // Expand to full width
-		height: 1px;
-	}
-	100% {
-		width: 100%;
-		height: 100%;
-		background: var(--nav-fill); // Expand height and change color
-	}
-}
-
 /* Navigation trigger button */
-#nav-trigger{
-	display: none;   // Hidden on desktop, shown on mobile
-	text-align: center;
+#nav-trigger {
+	display: none;   // Hidden on desktop, shown below 900px
 }
 
 @media all and (max-width: 900px) {
-    // On mobile, show the hamburger menu trigger
-    #nav-trigger{
-        display: flex;
-        justify-content: flex-end; // Push to right side
-        align-items: center;
-		padding: 0;
-    }
+	#nav-trigger {
+		display: flex;
+		align-items: center;
+	}
 }
 
-#nav-trigger button{
-	background: transparent;  // Remove default button styling
+#nav-trigger button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 44px;           // a touch target
+	min-height: 44px;
+	background: transparent;
 	border: 0;
 	padding: 0;
 	margin: 0;
-	display: inline-block;
-	cursor: pointer;           // Show it's clickable
+	cursor: pointer;
 }
 
 /* ========================================================================
    HAMBURGER MENU - Mobile navigation toggle
-   
-   This creates the animated three-line "hamburger" menu icon that appears
-   on mobile devices. When clicked, it toggles the mobile navigation menu.
+
+   Three lines that fold into an arrow when the menu opens.
    ========================================================================== */
 
-.wrapper-menu{
-    width: 30px;
-    height: 30px;
-    display: flex;
-    flex-direction: column;    // Stack the lines vertically
-    justify-content: space-between; // Space the lines evenly
-    cursor: pointer;           // Show it's clickable
-    transition: transform 0.33s ease-out; // Smooth rotation animation
+.wrapper-menu {
+	width: 30px;
+	height: 30px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	transition: transform 0.33s ease-out;
 }
 
-.wrapper-menu.open{
-    transform: rotate(-45deg); // Rotate when menu is open
+.wrapper-menu.open {
+	transform: rotate(-45deg);
 }
 
-/**********************Hamburger Menu Lines*****/
-.line-menu{
-    background-color: var(--accent); // Accent color
-    border-radius: 5px;
-    width: 100%;
-	height: 4px;               // Thickness of each line
+.line-menu {
+	display: block;
+	background-color: var(--accent);
+	border-radius: 5px;
+	width: 100%;
+	height: 4px;
 }
 
-.line-menu.half{
-	width: 50%;                // Some lines are half-width
+.line-menu.half {
+	width: 50%;
 }
 
-// Top line of hamburger menu
-.line-menu.start{
+// Top line
+.line-menu.start {
 	transition: transform 0.33s cubic-bezier(0.54, -0.81, 0.57, 0.57);
-	transform-origin: right;   // Rotate around the right edge
+	transform-origin: right;
 }
 
 .open .line-menu.start {
-	transform: rotate(-90deg) translateX(3px); // Rotate 90 degrees
+	transform: rotate(-90deg) translateX(3px);
 }
 
-// Bottom line of hamburger menu
+// Bottom line
 .line-menu.end {
-	align-self: flex-end;      // Align to the right
+	align-self: flex-end;
 	transition: transform 0.33s cubic-bezier(0.54, -0.81, 0.57, 0.57);
-	transform-origin: left;    // Rotate around the left edge
+	transform-origin: left;
 }
 
-.open .line-menu.end{
-	transform: rotate(-90deg) translateX(-3px); // Rotate 90 degrees opposite direction
+.open .line-menu.end {
+	transform: rotate(-90deg) translateX(-3px);
 }
-
 
 /* ========================================================================
-   MOBILE NAVIGATION - Dropdown menu for small screens
-   
-   This menu is hidden on desktop and only appears on mobile/tablet devices
-   (screens 900px or smaller). It expands when the hamburger menu is clicked.
-   ========================================================================== */
+   MOBILE NAVIGATION - Dropdown menu below 900px
 
-nav#nav-mobile{
-    display: none;           // Hidden on desktop
+   Drops down under the header when the hamburger is pressed.
+   ======================================================================== */
+
+nav#nav-mobile {
+	display: none;
 }
 
 @media all and (max-width: 900px) {
-    // Show mobile menu on small screens
-    nav#nav-mobile {
+	nav#nav-mobile {
 		display: block;
 	}
 }
 
-nav#nav-mobile ul{
-    list-style-type: none;
-	padding-left: 0;         // Override the global list indent so the centered
-	                         // items, and the theme item's rule, sit true
-    position: absolute;      // Position below header
+nav#nav-mobile ul {
+	list-style-type: none;
+	padding-left: 0;
+	position: absolute;
 	top: 100%;
-    left: 0;
-    right: 0;
-	z-index: 1;              // Appear above other content
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-    background-color: var(--color-surface);
-    border-bottom: 3px solid var(--accent); // Accent border
-	margin-top: 0;
+	left: 0;
+	right: 0;
+	z-index: 1;
+	margin: 0;
+	text-align: center;
+	background-color: var(--color-surface);
+	border-bottom: 3px solid var(--accent);
 	max-height: 0;           // Start collapsed
-	overflow: hidden;        // Hide overflow text
-	visibility: hidden;      // Hide from screen readers when collapsed
-	pointer-events: none;    // Disable keyboard/mouse interaction when collapsed
+	overflow: hidden;        // Clips the collapsed menu, which is hidden from readers too
+	visibility: hidden;
+	pointer-events: none;
 	box-shadow: 0 12px 22px rgba(0, 0, 0, 0.1);
-	transition: max-height 0.25s ease, visibility 0.25s ease; // Smooth expand/collapse animation
+	transition: max-height 0.25s ease, visibility 0.25s ease;
 
-    li{
-        display: block;
-        padding: 0.5em;
+	li {
+		display: block;
+		margin: 0;
+		padding: 0.5em;
 
-        a{
-			font-family: $nav-font;
-			font-weight: normal; // Weight handled by font-family name (Bold)
-			font-size: 1em;
-			color: var(--nav-link);      // Nav item text
+		a {
+			display: block;
 			padding: 10px 30px;
-            display: block;
-            z-index: 999;
-            text-decoration: none;
-            
-            // Hover effect: swap text and background colors
-            &:hover{
-                color: #A5D3DB;         // Light blue text
-				background: #3A494C;    // Dark gray background
-				text-decoration: none;
-            }
-        }
+			font-family: $nav-font;
+			font-size: 0.9375rem;  // 15px
+			color: var(--nav-link);
+			text-decoration: none;
+
+			&:hover,
+			&.active {
+				color: var(--accent);
+			}
+		}
 	}
 }
 
-// When menu is expanded, increase max-height to show all items
 nav#nav-mobile ul.expanded {
-	max-height: 30rem;  // 30rem = 480px (enough for many menu items)
-	visibility: visible;   // Make visible to screen readers and interactive
-	pointer-events: auto;  // Re-enable keyboard/mouse interaction
+	max-height: 30rem;
+	visibility: visible;
+	pointer-events: auto;
 }
 
-
-
 /* ========================================================================
-   FOOTER - Site footer with contact and metadata
-   
-   Appears at the bottom of every page with a dark background.
-   ========================================================================== */
+   FOOTER - one line of site meta, and the theme pill
+   ======================================================================== */
 
 .site-footer {
 	width: 100%;
-	background-color: var(--footer-bg);
-	color: var(--footer-text);
-	transition: background-color 0.3s ease, color 0.3s ease;
+	border-top: 1px solid var(--border-color);
+	color: var(--color-muted);
 
 	.site-footer__inner {
-	font-family: $base-font-light; // Light text
-	font-weight: normal;
-	font-size: 0.8em;          // Smaller than body text
-  	max-width: 960px;
-	margin: 0 auto 0.2rem;
-	padding: 2.5rem 2rem 1rem;
-	box-sizing: border-box;
-	// Site meta on the left, theme pill on the right. The pill is hidden
-	// below 900px, where this collapses back to a single column.
-	display: flex;
-	flex-flow: row nowrap;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 2rem;
+		max-width: $container;
+		margin: 0 auto;
+		padding: 1.5rem $gutter 2rem;
+		box-sizing: border-box;
+		display: flex;
+		flex-flow: row wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.625rem 1.75rem;
+		font-family: $base-font;
+		font-size: 0.8125rem;   // 13px
+		line-height: 1.7;
 	}
 
 	.site-footer__text {
-		min-width: 0; // Let the paragraphs wrap instead of pushing the pill out
+		flex: 999 1 25rem;
+		min-width: 0;
+		margin: 0;
 	}
 
-	a{
-		color: var(--footer-text); // Match footer text color
-	}
+	a {
+		color: inherit;
+		text-decoration-color: currentColor;
+		text-underline-offset: 2px;
 
-	p {
-		margin: 0 0 0.75rem;    // Space between paragraphs
+		&:hover {
+			color: var(--accent);
+		}
 	}
 }
 
 @media all and (max-width: 700px) {
-	.site-header__inner {
-		padding-left: 1rem;
-		padding-right: 1rem;
-		min-height: 3.5rem;
+	.site-header .site-header__inner {
+		padding: 0.875rem $gutter-phone;
 	}
 
-	.site-header h1 {
-		font-size: 1.15rem;
+	.site-title {
+		font-size: 1.3125rem;   // 21px
 	}
 
-	#nav-trigger button {
-		padding: 0.1rem 0;
+	body.is-scrolled .site-header .site-header__inner {
+		padding-top: 0.4rem;
+		padding-bottom: 0.4rem;
+	}
+
+	body.is-scrolled .site-title {
+		font-size: 1.125rem;
 	}
 
 	.wrapper-menu {
@@ -766,219 +721,240 @@ nav#nav-mobile ul.expanded {
 		height: 3px;
 	}
 
-	nav#nav-mobile ul {
-		left: 0;
-		right: 0;
-	}
-
-	.site-footer__inner {
-		padding-left: 1rem;
-		padding-right: 1rem;
-	}
-
-	body.is-scrolled .site-header__inner {
-		min-height: 3rem;
-		padding-top: 0.1rem;
-		padding-bottom: 0.05rem;
-	}
-
-	body.is-scrolled .site-header h1 {
-		font-size: 1rem;
+	.site-footer .site-footer__inner {
+		padding-left: $gutter-phone;
+		padding-right: $gutter-phone;
 	}
 }
-
 
 /* ========================================================================
-   ABOUT SECTION - Home page intro with profile picture and info
-   
-   Uses flexbox to arrange three main sections side-by-side with wrapping
-   on smaller screens, in source order: picture, contact, seals.
-   ========================================================================== */
+   HOME - the portrait, name and biography, then the sections
 
-.about {
-	display: flex;
-	flex-flow: row wrap;       // Items in row, can wrap to next line
-	justify-content: space-evenly; // Distribute items evenly
-	align-items: center;       // Vertically center items
-	border-bottom: 4px solid var(--accent); // Accent divider line
-}
-
-// Give the intro block breathing room above its divider so it matches the
-// spacing the text sections have before their lines. The :not(.anchor) guard
-// keeps this off the .anchor sections, which share styles via @extend .about.
-.about:not(.anchor) {
-	padding-bottom: 1.5rem;
-}
-
-@media all and (max-width: 500px) {
-	// On very small screens, stack items vertically instead of horizontally
-	.about{
-		flex-flow: column wrap;
-	}
-}
-
-// Profile picture
-.picture{
-	img{
-		width: 12em;
-		display: block;
-		height: auto;          // Maintain aspect ratio
-		border-radius: 999px;  // Make circular (999px = full circle for square images)
-		border: 4px solid var(--color-surface); // Border matches surface color
-		box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18); // Subtle shadow
-	}
-}
-
-// Contact info section
-.mail{
-	padding: 1em;
-	display: flex;
-	flex-direction: column;    // Stack content vertically
-	justify-content: space-evenly; // Space items evenly
-}
-
-// University logos
-.shield{
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	gap: 0.5rem;
-
-	// Kramdown wraps each seal image in a <p>; drop its default margins so the
-	// gap between the current seal and the trio is controlled by the flex gap.
-	p { margin: 0; }
-
-	// Previous institution logos
-	.old{
-		display: flex;
-		flex-direction: row;   // Display logos horizontally
-		justify-content: space-evenly;
-		align-items: center;
-		
-		img{
-			height: 3.5em;     // Smaller size for old logos
-			// The Bowdoin and ISI seals are black line-art on transparent and
-			// vanish against the dark card. Bowdoin's guidelines forbid recoloring
-			// the seal, so instead we sit each old logo on a small white chip. The
-			// chip is applied in both themes (so spacing never shifts when toggling)
-			// and stays white: invisible on the white light-mode card, legible on
-			// the dark card.
-			background: #ffffff;
-			padding: 0.2em;
-			border-radius: 0.3em;
-		}
-	}
-
-	// Current institution logo
-	.current img{
-		height: 10em;          // Larger size for current affiliation
-	}
-}
-
-
-
-
-/* ========================================================================
-	SECTION CONTAINERS - Organize page content into visual blocks
-   
-	These classes create styled containers for different content sections
-	(about, experience, education, courses, papers, etc.). They give visual
-	hierarchy and organization to the page.
-	======================================================================== */
-
-.anchor {
-  @extend .about;
-  align-items: flex-start;
-  border-bottom: 2px solid var(--accent);
-
-  h2 {
-    text-align: center;
-  }
-
-  // The children here are flex items, so a paragraph shorter than the row
-  // shrinks to its own text width and space-evenly then centers it. Prose and
-  // lists take the whole row instead, so a short line starts at the left edge
-  // like the long paragraphs beside it.
-  > p,
-  > ul,
-  > ol {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-}
-
-// Basic section container with divider
-
-.section-block {
-	border-bottom: 2px solid var(--accent);
-	padding-bottom: 0.5rem;
-	margin-bottom: 0.5rem;
-}
-// Title container within a section
-
-.section-title-block {
-	h1 {
-		margin: 0;
-		font-family: $heading-font;
-		// Clear of the 1.8rem section headings on the rail pages, so the title
-		// reads as the level above them. Eases down on a phone.
-		font-size: clamp(2.1rem, 6vw, 2.6rem);
-		line-height: 1.15;
-		color: var(--accent);
-	}
-}
-
-
-/* ========================================================================
-   EXPERIENCE & EDUCATION - Two-column layout with Font Awesome icons
-   
-   These use Font Awesome icon fonts to add professional icons before
-   each list item. The :before pseudo-element is used to inject the icons.
+   .home-hero: the portrait beside the name, the biography and the contact
+   line. .home-sec: each section's h2 in a narrow column beside its text;
+   the two wrap into one column when the row is too narrow for both.
+   .home-entry: an appointment or a degree, as date, seal, text.
    ======================================================================== */
 
+.home-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2.5rem 3.5rem;
+	padding: 1rem 0 4.5rem;
+}
 
+.home-hero__portrait {
+	flex: 0 0 auto;
+	display: block;
+	border-radius: 50%;
 
-.experience {
-	h3 {
-		text-align: center;
-	}
-
-	ul li {
-		list-style: none;
-		padding-left: 1.3em;
-		padding-bottom: 1em;
-	// Inject a briefcase icon before each item
-	}
-
-	ul li:before {    
-		font-family: 'FontAwesome';
-		content: '\f0b1';
-		display: inline-block;
-		margin-left: -1.3em; /* same as padding-left set on li */
-		width: 1.3em; /* same as padding-left set on li */
+	img {
+		display: block;
+		width: 11.5rem;     // 184px
+		height: 11.5rem;
+		border-radius: 50%;
+		object-fit: cover;
 	}
 }
 
-.education {
-	h3 {
+.home-hero__text {
+	flex: 999 1 30rem;
+	min-width: 0;
+
+	h1 {
+		margin: 0;
+		font-size: clamp(2.125rem, 6vw, 3.625rem);
+		line-height: 1.05;
+		letter-spacing: -0.005em;
+	}
+}
+
+.home-hero__bio {
+	margin: 1.375rem 0 0;
+	font-size: 1.3125rem;   // 21px
+	line-height: 1.5;
+}
+
+.home-contact {
+	list-style: none;
+	margin: 1.375rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.75rem;
+	font-family: $base-font;
+	font-size: 0.875rem;    // 14px
+	line-height: 1.5;
+	color: var(--color-muted);
+
+	li {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		margin: 0;
+	}
+
+	i {
+		flex: 0 0 1rem;
 		text-align: center;
+		color: var(--accent);
 	}
 
-	ul li {
-		list-style: none;
-		padding-left: 1.5em;
-		padding-bottom: 1em;
-	// Inject a graduation cap icon before each item
+	a {
+		font-family: $base-font-semibold;
+	}
+}
+
+.home-sec {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 3.5rem;
+	padding: 0 0 4rem;
+
+	> h2 {
+		flex: 1 1 11.25rem;
+		min-width: 0;
+		margin: 0;
+		font-size: 1.75rem;   // 28px
+	}
+}
+
+.home-sec__body {
+	flex: 999 1 32.5rem;
+	min-width: 0;
+
+	> :first-child {
+		margin-top: 0;
 	}
 
-	ul li:before {    
-		font-family: 'FontAwesome';
-		content: '\f19d';
-		display: inline-block;
-		margin-left: -1.5em; /* same as padding-left set on li */
-		width: 1.5em; /* same as padding-left set on li */
+	p,
+	ul {
+		margin: 1rem 0 0;
 	}
+
+	ul + p {
+		margin-top: 1rem;
+	}
+
+	p + ul {
+		margin-top: 0.5rem;
+	}
+}
+
+.home-entries {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+// Date | seal | text on a wide row. Proportional tracks either side of the
+// seal, so the date column grows with the row.
+.home-entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 2.125rem minmax(0, 4fr);
+	grid-template-areas: "date seal text";
+	column-gap: 1rem;
+	align-items: center;
+	line-height: 1.4;
+}
+
+.home-entry__date {
+	grid-area: date;
+	align-self: start;
+	padding-top: 0.375rem;
+	font-family: $base-font;
+	font-size: 0.8125rem;   // 13px
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+// The Bowdoin and ISI seals are black line-art on transparent and vanish on
+// the dark page. Bowdoin's guidelines forbid recoloring the seal, so every
+// seal sits on a small white chip instead. The chip is there in both themes,
+// so nothing shifts when the theme changes, and it is invisible on the white
+// page.
+.home-entry__seal {
+	grid-area: seal;
+	display: block;
+	width: 2.125rem;        // 34px
+	height: 2.125rem;
+	box-sizing: border-box;
+	padding: 2px;
+	object-fit: contain;
+	background: #ffffff;
+	border-radius: 0.3em;
+}
+
+.home-entry__text {
+	grid-area: text;
+	min-width: 0;
+}
+
+@media all and (max-width: 700px) {
+	.home-hero {
+		padding: 0.25rem 0 3rem;
+		row-gap: 1.5rem;
+	}
+
+	.home-hero__portrait img {
+		width: 7.5rem;
+		height: 7.5rem;
+	}
+
+	.home-sec {
+		padding-bottom: 3rem;
+	}
+
+	// Seal on the left, date over text beside it.
+	.home-entry {
+		grid-template-columns: 2.125rem minmax(0, 1fr);
+		grid-template-areas: "seal date" "seal text";
+		column-gap: 0.875rem;
+		align-items: start;
+	}
+
+	.home-entry__date {
+		padding-top: 0;
+	}
+
+	.home-entry__seal {
+		margin-top: 2px;
+	}
+}
+
+
+// Section containers (_includes/section_open.html). No box and no rule:
+// sections are set apart by the space above their h2.
+
+.section-block {
+	margin: 0;
+	padding: 0;
+}
+
+.section-block > :first-child {
+	margin-top: 0;
+}
+
+.section-block + .section-block {
+	margin-top: 3.5rem;
+}
+
+// The page title (_includes/page_title.html), and the space under it.
+.section-title-block {
+	margin-bottom: 1.75rem;
+}
+
+.section-title-block h1 {
+	margin: 0;
+}
+
+// A page's lede, under its title (lede: in the front matter of a page on
+// _layouts/rail.html).
+.page-lede {
+	margin: -0.5rem 0 0;
+	font-size: 1.375rem;   // 22px
+	line-height: 1.5;
 }
 
 
@@ -1006,13 +982,20 @@ table {
 }
 
 
-// Inline code styling
-code{
+// Inline code: the mono, a little smaller than the serif around it, on a
+// light wash. Inline, so a long filename can break with the line.
+code {
 	background-color: var(--code-bg);
-	border-radius: 5px;
-	display: inline-block;
-	padding: 0.05em 0.35em;
+	border-radius: 3px;
+	padding: 0.06em 0.3em;
 	font-family: $code-font;
+	font-size: 0.82em;
+}
+
+pre code {
+	padding: 0;
+	background: none;
+	font-size: inherit;
 }
 
 // Fenced code blocks (Rouge wraps them in pre; a bare pre needs the font too)
@@ -1020,17 +1003,511 @@ pre, kbd, samp {
 	font-family: $code-font;
 }
 
-// Footer "last modified" stamp, rewritten by JS on load; tabular figures keep
-// the minutes from changing the line width as the value updates.
-.last-modified time {
-	font-family: $code-font;
-	font-variant-numeric: tabular-nums;
-}
-
 // Small caps for surnames in author lists
 .lastname {
 	font-variant-caps: small-caps;
 	letter-spacing: 0.04em;
+}
+
+
+/* ========================================================================
+   COURSE TABLES - _includes/course_table.html, on the Teaching page
+
+   Course, number, terms. Hairlines between rows, a sans head. Proportional
+   column widths, so the table fills whatever column it sits in.
+
+   Below 700px each row stacks: the course on its own line, then the number
+   and the terms. The roles in the include keep it a table for screen
+   readers once display has changed; the column head is hidden, so the
+   number gets its "Math" back as a prefix.
+   ======================================================================== */
+
+.course-table {
+	width: 100%;
+	margin: 0.875rem 0 0;
+	padding: 0;
+	border-collapse: collapse;
+	font-size: 1.0625rem;   // 17px
+
+	th,
+	td {
+		padding: 0.5625rem 1.25rem 0.5625rem 0;
+		text-align: left;
+		vertical-align: baseline;
+		font-weight: normal;
+		border-bottom: 1px solid var(--border-color);
+		font-variant-numeric: tabular-nums;
+	}
+
+	tr:nth-child(odd) {
+		background: none;
+	}
+
+	td:first-child {
+		font-weight: normal;
+		text-align: left;
+	}
+
+	th:last-child,
+	td:last-child {
+		padding-right: 0;
+	}
+
+	thead th {
+		padding-bottom: 0.5rem;
+		font-family: $base-font-semibold;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+		border-bottom-color: var(--rule-strong);
+	}
+
+	thead th:nth-child(1) { width: 54%; }
+	thead th:nth-child(2) { width: 10%; }
+	thead th:nth-child(3) { width: 36%; }
+
+	tbody tr:last-child th,
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+}
+
+.course-table__unlinked {
+	color: var(--color-muted);
+}
+
+@media all and (max-width: 700px) {
+	.course-table,
+	.course-table tbody,
+	.course-table tr,
+	.course-table th,
+	.course-table td {
+		display: block;
+		width: auto;
+	}
+
+	.course-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+
+	.course-table tr {
+		padding: 0.625rem 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.course-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.course-table th,
+	.course-table td {
+		padding: 0;
+		border-bottom: 0;
+	}
+
+	.course-table td {
+		display: inline;
+	}
+
+	.course-table .course-table__code::before {
+		content: "Math ";
+	}
+
+	.course-table .course-table__code::after {
+		content: " \00B7  ";
+		color: var(--color-muted);
+	}
+}
+
+/* ========================================================================
+   SPLIT and ENTRY ROWS - a heading beside its text, and two-part rows
+
+   .split: an h3 in a narrow column beside its body (.split__body); the two
+   wrap into one column when the row is too narrow for both.
+   .entry-rows: a list whose items are a description and a date or links,
+   side by side on proportional tracks, with hairlines between.
+   ======================================================================== */
+
+.split {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2.5rem;
+	margin-top: 2.25rem;
+
+	> h3 {
+		flex: 1 1 11.25rem;
+		min-width: 0;
+		margin: 0;
+	}
+}
+
+.section-block > .split:first-of-type,
+h2 + .split {
+	margin-top: 1.25rem;
+}
+
+.split__body {
+	flex: 999 1 30rem;
+	min-width: 0;
+
+	> :first-child {
+		margin-top: 0;
+	}
+
+	> p {
+		margin: 0 0 0.5rem;
+	}
+}
+
+.entry-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	font-size: 1.0625rem;
+
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+		gap: 0.25rem 1.5rem;
+		align-items: baseline;
+		margin: 0;
+		padding: 0.5625rem 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	li:first-child {
+		padding-top: 0;
+	}
+
+	li:last-child {
+		border-bottom: 0;
+	}
+}
+
+@media all and (max-width: 700px) {
+	.entry-rows li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+
+/* ========================================================================
+   RULES, STEPS and FORM TABLES
+
+   hr: a hairline. ol.steps: a numbered procedure with the numbers set large
+   in the accent beside each step (the recommendation letter page, {: .steps}
+   in its Markdown). table.form-table: a blank form to copy, boxed so its
+   empty cells read as places to write.
+   ======================================================================== */
+
+hr {
+	margin: 2.5rem 0 1.25rem;
+	border: 0;
+	border-top: 1px solid var(--border-color);
+}
+
+ol.steps {
+	list-style: none;
+	margin: 1.75rem 0 0;
+	padding: 0;
+	counter-reset: step;
+
+	> li {
+		position: relative;
+		counter-increment: step;
+		margin: 0;
+		padding-left: 2.75rem;
+	}
+
+	> li + li {
+		margin-top: 2.25rem;
+	}
+
+	> li::before {
+		content: counter(step);
+		position: absolute;
+		left: 0;
+		top: 0;
+		font-family: $heading-font;
+		font-size: 1.875rem;
+		line-height: 1.1;
+		color: var(--accent);
+	}
+
+	> li > p {
+		margin: 0 0 0.875rem;
+	}
+
+	> li > :last-child {
+		margin-bottom: 0;
+	}
+
+	ul {
+		margin: 0 0 0.875rem;
+		padding-left: 1.25em;
+		list-style-type: disc;  // a browser makes a list inside an ol a circle
+	}
+
+	ul ul {
+		margin: 0.25rem 0 0;
+		list-style-type: circle;
+	}
+
+	li li {
+		margin: 0.25rem 0;
+	}
+
+	li li::marker {
+		color: var(--accent);
+	}
+}
+
+table.form-table {
+	width: 100%;
+	margin: 0 0 0.875rem;
+	padding: 0;
+	border-collapse: collapse;
+	font-size: 1.0625rem;
+
+	tr:nth-child(odd) {
+		background: none;
+	}
+
+	th,
+	td {
+		padding: 0.625rem 0.75rem;
+		border: 1px solid var(--rule-strong);
+		text-align: left;
+		font-weight: normal;
+	}
+
+	th {
+		font-family: $base-font-semibold;
+		font-size: 0.8125rem;
+		vertical-align: bottom;
+		background: var(--color-card);
+	}
+
+	td {
+		height: 1.75rem;
+		vertical-align: top;
+	}
+
+	td:first-child {
+		font-weight: normal;
+		text-align: left;
+	}
+}
+
+// The recommendation letter page's one h2 introduces the numbered steps
+// rather than a section, so it is set smaller.
+body.page-letter-of-recommendation h2 {
+	margin-top: 3rem;
+	font-size: 1.375rem;
+}
+
+@media all and (max-width: 700px) {
+	ol.steps > li {
+		padding-left: 2rem;
+	}
+
+	ol.steps > li::before {
+		font-size: 1.5rem;
+	}
+
+	table.form-table th,
+	table.form-table td {
+		padding: 0.5rem;
+	}
+}
+
+
+/* ========================================================================
+   EVALUATION ROWS - the Student Evaluations page
+
+   Each institution is a row: its heading on the left, its terms as a
+   wrapping run of links on the right, with hairlines between rows.
+   ======================================================================== */
+
+.eval-rows {
+	margin-top: 2.5rem;
+}
+
+.eval-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+	gap: 0.5rem 2rem;
+	align-items: baseline;
+	padding: 1.375rem 0;
+	border-top: 1px solid var(--border-color);
+
+	&:last-child {
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	> h2 {
+		margin: 0;
+		font-size: 1.375rem;
+		line-height: 1.3;
+		color: var(--color-text);
+	}
+}
+
+ul.eval-terms {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 1.75rem;
+
+	li {
+		margin: 0;
+	}
+}
+
+@media all and (max-width: 700px) {
+	.eval-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+
+/* ========================================================================
+   LINK LISTS - a plain list of documents ({: .link-list}), as on the
+   course folder pages under assets/syllabi
+   ======================================================================== */
+
+ul.link-list {
+	list-style: none;
+	margin: 2.25rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+
+	li {
+		margin: 0;
+	}
+}
+
+
+/* ========================================================================
+   PUBLICATIONS and DATED ROWS
+
+   .pub: a piece of writing or a paper. Its title, then the venue in italic,
+   then its links (.research-link-row) and its abstract panel.
+
+   .dated-rows: a date or term in a narrow sans column, the entry beside it.
+   --entries is for entries with a title line (.dated-rows__title) and an
+   optional line under it (.dated-rows__meta), such as a talk's venue. The
+   date goes above the entry below 700px.
+   ======================================================================== */
+
+.pub {
+	margin: 0 0 1.75rem;
+
+	&:last-child {
+		margin-bottom: 0;
+	}
+}
+
+.pub__title {
+	margin: 0;
+	font-size: 1.375rem;   // 22px
+	line-height: 1.3;
+}
+
+// A list of papers sets its titles a step smaller than a page's one essay.
+.pub-list {
+	.pub {
+		margin-bottom: 1.625rem;
+	}
+
+	.pub:last-child {
+		margin-bottom: 0;
+	}
+
+	.pub__title {
+		font-size: 1.25rem;
+	}
+}
+
+.pub__venue {
+	margin: 0.125rem 0 0;
+	font-style: italic;
+	color: var(--color-muted);
+}
+
+// A line under the title that is not a venue, such as a student's name.
+.pub__meta {
+	margin: 0.125rem 0 0;
+	color: var(--color-muted);
+}
+
+.dated-rows {
+	list-style: none;
+	margin: 0.5rem 0 0;
+	padding: 0;
+
+	> li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+		gap: 0.25rem 1.5rem;
+		align-items: baseline;
+		margin: 0;
+		padding: 0.5rem 0;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	p + p {
+		margin-top: 0.25rem;
+	}
+}
+
+.dated-rows--entries > li + li {
+	margin-top: 0.75rem;
+}
+
+.dated-rows__date {
+	font-family: $base-font;
+	font-size: 0.8125rem;   // 13px
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.dated-rows__body {
+	min-width: 0;
+}
+
+.dated-rows__title {
+	font-size: 1.25rem;    // 20px
+	line-height: 1.3;
+}
+
+.dated-rows .dated-rows__meta {
+	margin-top: 0.125rem;
+	color: var(--color-muted);
+}
+
+.dated-rows__meta + p:not(.dated-rows__meta) {
+	margin-top: 0.375rem;
+}
+
+@media all and (max-width: 700px) {
+	.dated-rows > li {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 
@@ -1061,53 +1538,6 @@ pre, kbd, samp {
 		padding: 0em;
 		margin: 0.2em 0em;
 	}
-}
-
-body.style-variant-a .section-block {
-	padding: 0.75rem 0.8rem 0.95rem;
-	margin-bottom: 1rem;
-	border-bottom: 1px solid rgba(var(--accent-rgb), 0.2); // Light accent line
-	background: linear-gradient(180deg, rgba(var(--tint-rgb), 0.16), rgba(var(--tint-rgb), 0.04)); // Subtle wash
-	border-radius: 0.35rem;
-}
-
-// Accent stripe variant: apply to at most 1-2 sections per page for genuine emphasis.
-// Use {% include section_open.html accent=true %} in the markdown to activate.
-body.style-variant-a .section-block--accent {
-	border-left: 5px solid rgba(var(--accent-rgb), 0.7);
-	border-radius: 0.15rem 0.55rem 0.55rem 0.15rem;
-}
-
-/* ========================================================================
-   STYLE VARIANT A - Special styling for Teaching, Pedagogy, Mentoring,
-   and Research pages
-
-   These selectors target specific body classes to give certain pages a more
-   card-like section treatment with accent borders and soft gradients.
-   ======================================================================== */
-
-body.style-variant-a h2 {
-	font-size: 1.8rem;
-	letter-spacing: 0.01em;
-	margin-bottom: 0.75rem;
-}
-
-body.style-variant-a h3 {
-	font-size: 1.15rem;
-	color: var(--color-muted); // Subordinate to the accent-colored h2
-	letter-spacing: 0.02em;
-	margin-top: 1.1rem;
-	margin-bottom: 0.45rem;
-}
-
-body.style-variant-a .course,
-body.style-variant-a .papers {
-	border-top: 0;
-	padding: 0.55rem 0.75rem;
-	margin: 0.35rem 0;
-	background: var(--color-card);          // Slightly translucent card
-	border: 1px dashed rgba(var(--accent-rgb), 0.22); // Subtle dashed accent border
-	border-radius: 0.35rem;
 }
 
 // Two-column grid wrapper for dense list sections.
@@ -1216,92 +1646,83 @@ body.style-variant-a .papers {
 
 }
 
-// Button used to toggle each abstract open and closed.
+// The links under an entry: the Abstract button, and links such as pdf,
+// arXiv or column. Text in the sans and the accent, no box; the button
+// carries a chevron that turns when its panel is open. A 2rem line keeps
+// each one a comfortable target.
 .abstract-toggle {
-	display: inline-block;
-	margin-left: 0.35rem;
-	padding: 0.3rem 0.55rem 0.25rem;
-	background: transparent;                        // Start with no fill
-	border: 1px solid rgba(var(--accent-rgb), 0.5); // Accent outline
-	border-radius: 0;
+	-webkit-appearance: none;
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2rem;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
 	color: var(--accent);
 	cursor: pointer;
-	font-family: $base-font;
-	font-size: 0.75rem;
-	font-optical-sizing: auto;
+	font-family: $base-font-semibold;
+	font-size: 0.8125rem;   // 13px
 	font-weight: normal;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	line-height: 1;
-	transition: background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, color 0.25s ease-in-out;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: color 0.2s ease;
 
 	&:hover {
-		background: rgba(var(--accent-rgb), 0.08);
-		border-color: rgba(var(--accent-rgb), 0.7);
-		color: var(--accent);
-		text-decoration: none;
+		color: var(--accent-hover);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--focus-ring); // Visible keyboard focus
+		outline: 2px solid var(--focus-ring);
 		outline-offset: 2px;
 	}
 }
 
-// Rotating chevron appended after the button label.
-.abstract-toggle::after {
-	content: ' ›';
+// The chevron, on the button and on a details summary that uses the class.
+button.abstract-toggle::after,
+summary.abstract-toggle::after {
+	content: '\203A';
 	display: inline-block;
-	margin-left: 0.15em;
-	transition: transform 0.25s ease;
+	margin-left: 0.35em;
+	transition: transform 0.2s ease;
 	line-height: 1;
 }
 
-// Visual state for an already-expanded abstract button, or the summary of an
-// open <details>.
-.abstract-toggle[aria-expanded="true"],
-[open] > summary.abstract-toggle {
-	background: rgba(var(--accent-rgb), 0.1);
-	border-color: rgba(var(--accent-rgb), 0.75);
-	color: var(--accent);
-}
-
-.abstract-toggle[aria-expanded="true"]::after,
+button.abstract-toggle[aria-expanded="true"]::after,
 [open] > summary.abstract-toggle::after {
 	transform: rotate(90deg);
 }
 
-// Container that holds multiple paper/resource links in one row.
+// Container that holds an entry's links in one row.
 .research-link-row {
-	margin-top: 0.55rem;
+	margin-top: 0.25rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
-}
-
-.research-link-row .abstract-toggle {
-	margin-left: 0;
+	align-items: center;
+	gap: 0 1.375rem;
 }
 
 // kramdown's parse_block_html wraps the anchors in a <p>, which would otherwise
-// be the row's only flex child and swallow the gap above. Make that <p> the
-// flex container instead.
+// be the row's only flex child and swallow the gap. Make that <p> the flex
+// container instead.
 .research-link-row p {
 	margin: 0;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
+	align-items: center;
+	gap: 0 1.375rem;
 }
 
-// Expandable panel that contains the abstract text itself.
+// Expandable panel that contains the abstract text itself: a tinted box.
 .abstract-panel {
-	margin: 0.75rem 0 0.35rem;
-	padding: 1rem 1.1rem;
-	background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.05), rgba(var(--tint-rgb), 0.16)); // Warmer than static text areas
-	border: 1px solid rgba(var(--accent-rgb), 0.12);
-	border-left: 4px solid var(--accent); // Strong left accent
-	border-radius: 0.2rem 0.65rem 0.65rem 0.2rem;
-	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+	margin: 0.375rem 0 0.25rem;
+	padding: 0.875rem 1.125rem;
+	background: var(--color-card);
+	border-radius: 6px;
+	font-size: 1.0625rem;   // 17px
 	overflow: hidden;
 	opacity: 0;                // Start invisible
 	transform: translateY(-0.35rem);
@@ -1331,23 +1752,15 @@ body.style-variant-a .papers {
 		transition: none;
 	}
 
-	.abstract-toggle {
-		transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-	}
 }
 
-// Mobile adjustments so buttons and panels fit more comfortably.
 @media all and (max-width: 640px) {
 	.abstract-list {
 		padding-left: 1rem;
 	}
 
-	.abstract-toggle {
-		margin: 0.45rem 0 0;
-	}
-
 	.abstract-panel {
-		padding: 0.9rem 0.95rem;
+		padding: 0.875rem 0.95rem;
 	}
 }
 
@@ -1749,25 +2162,30 @@ body.style-variant-a .papers {
    for the section being read with .is-current. Entries carry the section
    headings verbatim, so several wrap.
 
-     .rail--side   pinned beside the document on wide screens
-     .rail--top    the same entries, a closed list under the title below that
+     .rail--side   beside the text on wide screens, under "On this page"
+     .rail--top    the same entries, a closed "On this page" list under the
+                   title below that
      .rail--checklist  the guide's look, a checkbox beside each step (see
                    SPECIFICATION GUIDE)
 
-   A page with a side rail sets body.has-rail (see _layouts/default.html),
-   which widens the card and makes it the grid the rail sits in.
+   _layouts/rail.html puts the title across the page and the rail and the
+   text side by side under it, in .rail-layout. A page that writes its own
+   rail (the CV, the how-to guide) sets body.has-rail instead, which makes
+   .main-wrapper the grid.
    ======================================================================== */
 
 .rail {
-	font-family: $heading-font; // the entries are headings
-	font-size: 0.82rem;
-	line-height: 1.3;
+	font-family: $base-font;  // a control, so the sans
+	font-size: 0.8125rem;     // 13px
+	line-height: 1.45;
 
 	ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		border-left: 1px solid var(--border-color);
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
 
 	li {
@@ -1777,36 +2195,25 @@ body.style-variant-a .papers {
 
 	a {
 		display: block;
-		// Generous vertical padding so the entries that wrap to two or
-		// three lines still read as separate items.
-		padding: 0.45em 0 0.45em 0.9em;
-		// Sits over the list's border so the current marker replaces it
-		// rather than doubling it.
-		margin-left: -1px;
-		border-left: 1px solid transparent;
-		font-family: inherit;
-		color: var(--color-muted);
+		color: var(--nav-link);
 		text-decoration: none;
 
 		&:hover {
 			color: var(--accent);
-			text-decoration: none;
 		}
 
 		&.is-current {
 			color: var(--accent);
-			border-left-color: var(--accent);
+			font-family: $base-font-semibold;
 		}
 	}
 
-	// An h3 sits indented under its h2, on the same hairline.
+	// An h3 sits indented under its h2.
 	ul ul {
-		border-left: 0;
-
-		a {
-			padding-left: 1.8em;
-			font-size: 0.94em;
-		}
+		margin-top: 0.4rem;
+		padding-left: 0.75rem;
+		gap: 0.4rem;
+		font-size: 0.96em;
 	}
 }
 
@@ -1817,17 +2224,17 @@ body.style-variant-a .papers {
 	outline-offset: 4px;
 }
 
-// Names a group of entries, such as the pages under a section page.
+// Names a group of entries: "On this page", and the pages under a section page.
 .rail__label {
-	margin: 0 0 0.65rem;
-	font-family: $code-font;
-	font-size: 0.7rem;
-	letter-spacing: 0.12em;
+	margin: 0 0 0.625rem;
+	font-family: $base-font-semibold;
+	font-size: 0.75rem;      // 12px
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--color-muted);
 
 	* + & {
-		margin-top: 1.4rem;
+		margin-top: 1.75rem;
 	}
 }
 
@@ -1838,40 +2245,77 @@ body.style-variant-a .papers {
 	top: $header-clearance + 1rem;
 }
 
-// The tallest rail, the guide's, ran 561px with twelve entries; the second
-// version has fourteen, about 650px by the same measure (not remeasured).
-// Below that plus its top there is no room to pin it, so it reverts to
-// ordinary content and scrolls with the page rather than growing a scrollbar
-// of its own.
+// A long rail (the guide's runs about 650px) has no room to pin on a short
+// window, so it reverts to ordinary content and scrolls with the page rather
+// than growing a scrollbar of its own.
 @media (max-height: 48rem) {
 	.rail--side {
 		position: static;
 	}
 }
 
-// A side rail shows only where the widened card fits: 1180px of card clears
-// the 76rem breakpoint with room on both sides, so it never grows to touch
-// the window edges. Below that the page is the single column it always was.
+// Below the breakpoint the side rail gives way to the top one.
+.rail-layout .rail--side,
 body.has-rail .rail--side {
 	display: none;
 }
 
-// The summary is the site's outline button; its open state and turned
-// chevron come with the .abstract-toggle rules.
+// Below the breakpoint: a closed "On this page" list between hairlines.
 .rail--top {
-	margin: 0 0 1rem;
+	margin: 0 0 2rem;
+	padding: 0.75rem 0;
+	border-top: 1px solid var(--border-color);
+	border-bottom: 1px solid var(--border-color);
+	font-size: 0.875rem;
 
 	> summary {
-		margin-left: 0;
+		display: flex;
+		min-height: 1.5rem;
+		font-family: $base-font-semibold;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-muted);
 		list-style: none;
 
 		&::-webkit-details-marker {
 			display: none;
 		}
+
+		&:hover {
+			color: var(--accent);
+			text-decoration: none;
+		}
 	}
 
 	nav {
-		margin-top: 0.8rem;
+		padding-top: 0.75rem;
+	}
+}
+
+.rail-layout {
+	margin-top: 3rem;
+}
+
+.rail-layout__body {
+	min-width: 0;
+}
+
+// Proportional tracks: the rail takes a fifth of the row, whatever the row.
+@media screen and (min-width: 62.5rem) {
+	.rail-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+		gap: 0 3.5rem;
+		align-items: start;
+	}
+
+	.rail-layout .rail--side {
+		display: block;
+	}
+
+	.rail-layout .rail--top {
+		display: none;
 	}
 }
 
@@ -1879,9 +2323,8 @@ body.has-rail .rail--side {
 	body.has-rail .main-wrapper {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
-		gap: 0 2.5rem;
+		gap: 0 3.5rem;
 		align-items: start;
-		max-width: 1180px;
 	}
 
 	body.has-rail .rail--side {
@@ -1894,7 +2337,7 @@ body.has-rail .rail--side {
 }
 
 @media print {
-	body.has-rail .rail {
+	.rail {
 		display: none;
 	}
 }
@@ -1905,101 +2348,57 @@ body.has-rail .rail--side {
    /pedagogy/specification/how-to-guide/, and its first version at
    /pedagogy/specification/how-to-guide-v1/, which share these rules
 
-   A step-by-step handout with a sticky contents rail, pasteable prompt
-   blocks and per-step checkboxes. Shaped like the CV section above: one root
-   class, a private --spec-* token layer, and everything themeable pulled
-   from the global tokens so the page follows the dark-mode toggle.
+   A step-by-step handout: a lede, numbered steps with pasteable prompt
+   blocks, tinted boxes for asides, and a contents rail. The current guide
+   lays out in .rail-layout (see RAIL) and shows one step at a time
+   (.stepper, javascript/stepper.js). The first version keeps its own
+   .spec-shell grid and the checklist rail, a box beside each step.
 
    Two print rules are NOT here, because neither can be scoped to a body
    class and both would otherwise hit every page on the site: the @page
    margin and the html background. They stay in an inline <style> block on
-   the page itself, which is the only reason that block still exists.
+   each page, which is the only reason that block still exists.
    ======================================================================== */
 
-// Page-scoped styles for the specification guide. Colors are site theme
-// tokens from css/stylesheet.scss, so the page follows the dark-mode
-// toggle. Fonts are loaded in _includes/head.html: UChicagoSerif headings,
-// UChicagoSansSerif text, IBM Plex Mono for labels and pasteable prompts.
-
 .spec-guide {
-	--spec-sans: "UChicagoSansSerif-Regular", sans-serif;
-	--spec-semi: "UChicagoSansSerif-SemiBold", sans-serif;
-	--spec-serif: "UChicagoSerif", Georgia, serif;
-	--spec-mono: "IBM Plex Mono", ui-monospace, monospace;
+	--spec-sans: #{$base-font};
+	--spec-semi: #{$base-font-semibold};
+	--spec-serif: #{$heading-font};
+	--spec-mono: #{$code-font};
 }
 
-// The guide's rail (see RAIL) beside the prose, collapsing to a block above
-// the text under 860px. The tracks give it 200px in the 960px card.
+// The first version's rail beside its prose, one column under 860px.
 .spec-shell {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 3.25fr);
-	gap: 0 2.75rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+	gap: 0 3.5rem;
 	align-items: start;
 }
 
-// The current guide takes the shared rail (rail: true), and with it the
-// 1180px card of the section pages. The first version keeps its own
-// .spec-shell grid and checklist inside the card, so it does not take
-// body.has-rail, which would make the card the grid; it gets the same width
-// here, at the same breakpoint, by the body class the layout builds from its
-// title.
-@media screen and (min-width: 76rem) {
-	body.page-writing-a-teaching-specification .main-wrapper {
-		max-width: 1180px;
-	}
-}
+// ---- the first version's checklist rail ----
 
-// The guide's look for the rail: a checkbox beside each step, sans entries,
-// and a tint rather than a hairline marking the current one.
 .rail--checklist ol {
 	list-style: none;
 	margin: 0;
 	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
 }
 
 .rail--checklist li {
 	display: flex;
 	gap: 0.55rem;
 	align-items: flex-start;
+	margin: 0;
 	padding-left: 0;
-}
-
-.rail--checklist li + li {
-	margin-top: 0.1rem;
 }
 
 .rail--checklist a {
 	flex: 1;
-	margin-left: 0;
-	border-left: 0;
-	font-family: var(--spec-sans);
-	font-size: 0.86rem;
-	line-height: 1.35;
-	padding: 0.2rem 0.4rem;
-	border-radius: 0.15rem;
-	color: var(--color-muted);
-}
-
-.rail--checklist a:hover {
-	color: var(--accent);
-	text-decoration: none;
-	background: rgba(var(--accent-rgb), 0.06);
-}
-
-.rail--checklist a.is-current {
-	font-family: var(--spec-semi);
-	color: var(--accent);
-	background: rgba(var(--accent-rgb), 0.1);
-}
-
-// Entries that are not numbered steps use the italic serif of the two
-// interlude panels.
-.rail--checklist li.is-aside {
-	margin: 0.35rem 0;
 }
 
 .rail--checklist li.is-aside a {
-	font-family: var(--spec-serif);
 	font-style: italic;
 }
 
@@ -2016,16 +2415,16 @@ body.has-rail .rail--side {
 	flex: none;
 	width: 15px;
 	height: 15px;
-	margin-top: 0.3rem;
+	margin-top: 0.15rem;
 	padding: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	background: transparent;
-	border: 1.5px solid rgba(var(--accent-rgb), 0.45);
-	border-radius: 2px;
+	border: 1.5px solid var(--rule-strong);
+	border-radius: 3px;
 	cursor: pointer;
-	font-family: var(--spec-mono);
+	font-family: var(--spec-sans);
 	font-size: 9px;
 	line-height: 1;
 	color: transparent;
@@ -2039,27 +2438,28 @@ body.has-rail .rail--side {
 .spec-check[aria-pressed="true"] {
 	background: var(--accent);
 	border-color: var(--accent);
-	color: var(--color-surface);
+	color: var(--color-bg);
 }
 
 .spec-check:focus-visible,
 .spec-copy:focus-visible,
-.spec-progress button:focus-visible {
+.spec-progress button:focus-visible,
+.stepper__dots button:focus-visible,
+.stepper__nav button:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 2px;
 }
 
 .spec-progress {
-	margin-top: 0.9rem;
-	padding-top: 0.7rem;
+	margin-top: 1rem;
+	padding-top: 0.75rem;
 	border-top: 1px solid var(--border-color);
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.5rem;
-	font-family: var(--spec-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.04em;
+	font-family: var(--spec-sans);
+	font-size: 0.75rem;
 	color: var(--color-muted);
 }
 
@@ -2068,86 +2468,84 @@ body.has-rail .rail--side {
 	border: 0;
 	background: none;
 	cursor: pointer;
-	font-family: var(--spec-mono);
-	font-size: 0.7rem;
+	font-family: var(--spec-semi);
+	font-size: 0.75rem;
 	color: var(--accent);
-	text-decoration: underline;
 }
 
-// ---- prose column ----
+// ---- prose ----
 
 .spec-body {
-	font-size: 1.0425rem;
-	line-height: 1.62;
-}
+	p {
+		margin: 0 0 1rem;
+	}
 
-.spec-body p {
-	margin: 0 0 1rem;
-}
+	a {
+		overflow-wrap: anywhere;
+	}
 
-.spec-body > *:last-child p:last-child {
-	margin-bottom: 0;
-}
+	h2 {
+		margin: 0 0 1.25rem;
+	}
 
-.spec-body ol,
-.spec-body ul {
-	margin: 0 0 1.1rem;
-	padding-left: 1.5rem;
-}
+	h2 code {
+		font-size: 0.78em;
+	}
 
-.spec-body li {
-	padding-left: 0.2rem;
-	line-height: 1.55;
-}
+	h3 {
+		margin: 0 0 0.75rem;
+		font-size: 1.375rem;
+		line-height: 1.3;
+	}
 
-.spec-body li + li {
-	margin-top: 0.6rem;
-}
+	ol,
+	ul {
+		margin: 0 0 1rem;
+		padding-left: 1.4em;
+	}
 
-.spec-body li::marker {
-	color: var(--accent);
+	li {
+		margin: 0.375rem 0;
+	}
+
+	li::marker {
+		color: var(--accent);
+	}
+
+	pre {
+		margin: 1.25rem 0;
+		padding: 0.875rem 1rem;
+		font-family: var(--spec-mono);
+		font-size: 0.875rem;
+		line-height: 1.6;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		background: var(--color-card);
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+	}
 }
 
 .spec-lede {
-	margin-bottom: 1.5rem;
-	padding-bottom: 1.2rem;
-	border-bottom: 1px solid var(--border-color);
+	margin: 0 0 0.5rem;
 }
 
-// The doubled class outweighs the .spec-body p rule above, which would
-// otherwise set the margins.
+// The doubled class outweighs the .spec-body p rule above.
 .spec-lede .spec-lede__companion {
-	font-family: var(--spec-serif);
+	margin: 0 0 1rem;
 	font-style: italic;
-	font-size: 1.06rem;
-	line-height: 1.5;
-	color: var(--color-muted);
-	margin: 0 0 0.3rem;
 }
 
 .spec-lede .spec-lede__byline {
+	margin: -0.5rem 0 1.5rem;
 	font-family: var(--spec-semi);
-	font-size: 0.9rem;
-	letter-spacing: 0.02em;
+	font-size: 0.8125rem;
 	color: var(--color-muted);
-	margin: 0 0 1.15rem;
-}
-
-.spec-lede .spec-lede__text {
-	font-size: 1.11rem;
-	line-height: 1.58;
-	margin: 0;
-}
-
-// The second version's lede runs to several paragraphs.
-.spec-lede .spec-lede__text + .spec-lede__text {
-	margin-top: 1rem;
 }
 
 .spec-lede .spec-lede__disclaimer {
-	margin: 0.95rem 0 0;
-	font-size: 0.85rem;
-	line-height: 1.5;
+	font-style: italic;
+	font-size: 1.0625rem;
 	color: var(--color-muted);
 }
 
@@ -2156,57 +2554,45 @@ body.has-rail .rail--side {
 	display: none;
 }
 
-// Steps reuse the site's .section-block rule as their divider.
 .spec-step {
-	padding-bottom: 1.4rem;
-	margin-bottom: 1.7rem;
+	margin: 4.5rem 0 0;
 }
 
 .spec-step .spec-step__kicker {
-	margin: 0 0 0.3rem;
-	font-family: var(--spec-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.13em;
+	margin: 0 0 0.375rem;
+	font-family: var(--spec-semi);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--color-muted);
 }
 
-.spec-step h2 {
-	margin: 0 0 0.85rem;
-	line-height: 1.22;
-}
+// ---- boxes: asides, the help list, "What changed" ----
 
-// Interludes that describe the eventual document rather than a step. Same
-// formula as .abstract-panel: accent stripe, tinted wash.
 .spec-panel {
-	margin: 0 0 1.7rem;
-	padding: 1.5rem 1.7rem 1.6rem;
-	background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.05), rgba(var(--tint-rgb), 0.18));
-	border: 1px solid rgba(var(--accent-rgb), 0.12);
-	border-left: 4px solid var(--accent);
-	border-radius: 0.2rem 0.65rem 0.65rem 0.2rem;
+	margin: 1.75rem 0;
+	padding: 1.5rem 1.75rem;
+	background: var(--color-card);
+	border-radius: 6px;
+
+	> :last-child {
+		margin-bottom: 0;
+	}
+
+	h2 {
+		margin: 0 0 1rem;
+	}
+
+	h3 {
+		margin: 0 0 0.75rem;
+		font-size: 1.375rem;
+	}
 }
 
-.spec-panel h2,
-.spec-panel h3 {
-	margin: 0 0 0.85rem;
-	font-style: italic;
-	font-weight: 600;
-	font-size: 1.4rem;
-	line-height: 1.22;
-	color: var(--color-muted);
-}
-
-// The box inside a step sits under a step heading, so its own heading drops
-// a level and a size. The site right-aligns every h3, which a heading sitting
-// over a paragraph should not do.
-.spec-panel h3 {
-	font-size: 1.2rem;
-	text-align: left;
-}
-
-.spec-panel li strong {
-	font-family: var(--spec-semi);
+// The box that carries the guide's main warning (Goodhart's law, Step 9):
+// its heading in the accent.
+.spec-panel--key h3 {
+	color: var(--accent);
 }
 
 .spec-panel--help ul {
@@ -2216,8 +2602,8 @@ body.has-rail .rail--side {
 }
 
 .spec-panel--help li {
-	padding-left: 1.1rem;
 	position: relative;
+	padding-left: 1.1rem;
 }
 
 .spec-panel--help li::before {
@@ -2228,100 +2614,98 @@ body.has-rail .rail--side {
 	color: var(--accent);
 }
 
-.spec-panel--help a {
-	overflow-wrap: anywhere;
-}
-
-// The box that carries the guide's main warning (Goodhart's law, Step 9):
-// an accent heading instead of the muted italic of the other boxes.
-.spec-panel--key h3 {
-	font-style: normal;
-	color: var(--accent);
-}
-
 // "What changed since the first version", closed by default: its heading is
-// the summary, with the accent chevron of .abstract-toggle turned when open.
-.spec-changes > summary {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 1rem;
-	cursor: pointer;
-	list-style: none;
-}
+// the summary, with a chevron turned when open.
+.spec-changes {
+	margin: 2.5rem 0 0;
+	padding: 0 1.5rem;
 
-.spec-changes > summary::-webkit-details-marker {
-	display: none;
-}
+	&[open] {
+		padding-bottom: 1.25rem;
+	}
 
-.spec-changes > summary h2 {
-	margin: 0;
-}
+	> summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.125rem 0;
+		cursor: pointer;
+		list-style: none;
+	}
 
-.spec-changes > summary::after {
-	content: '\203A';
-	flex: none;
-	font-size: 1.5rem;
-	line-height: 1;
-	color: var(--accent);
-	transition: transform 0.25s ease;
-}
+	> summary::-webkit-details-marker {
+		display: none;
+	}
 
-.spec-changes[open] > summary {
-	margin-bottom: 0.85rem;
-}
+	> summary h2 {
+		margin: 0;
+		font-size: 1.375rem;
+		color: var(--color-text);
+	}
 
-.spec-changes[open] > summary::after {
-	transform: rotate(90deg);
-}
+	> summary::after {
+		content: '\203A';
+		flex: none;
+		font-size: 1.5rem;
+		line-height: 1;
+		color: var(--accent);
+		transition: transform 0.2s ease;
+	}
 
-.spec-changes > summary:focus-visible {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 4px;
+	&[open] > summary::after {
+		transform: rotate(90deg);
+	}
+
+	> summary:focus-visible {
+		outline: 2px solid var(--focus-ring);
+		outline-offset: 4px;
+	}
 }
 
 // ---- tables ----
 
-// The site's table rule bolds and centres every first cell, and Cayman makes
-// a table a block that keeps its content width; neither suits a table of
-// sentences.
 .spec-body table.spec-table {
-	display: table;
 	width: 100%;
-	margin: 0 0 1.2rem;
-	padding-top: 0;
-	font-size: 0.95rem;
+	margin: 1.25rem 0 1.5rem;
+	padding: 0;
+	border-collapse: collapse;
+	font-size: 1.0625rem;
 	line-height: 1.45;
-	word-break: normal;
-}
 
-.spec-body table.spec-table th,
-.spec-body table.spec-table td {
-	padding: 0.55rem 0.75rem;
-	text-align: left;
-	vertical-align: top;
-	border: 0;
-	border-bottom: 1px solid var(--border-color);
-}
+	tr:nth-child(odd) {
+		background: none;
+	}
 
-.spec-body table.spec-table th {
-	font-family: var(--spec-semi);
-	font-weight: normal;
-	color: var(--color-muted);
-}
+	th,
+	td {
+		padding: 0.625rem 0.75rem;
+		text-align: left;
+		vertical-align: top;
+		font-weight: normal;
+		border: 0;
+		border-bottom: 1px solid var(--border-color);
+	}
 
-.spec-body table.spec-table td:first-child {
-	font-weight: normal;
-	text-align: left;
+	th {
+		font-family: var(--spec-semi);
+		font-size: 0.8125rem;
+		vertical-align: bottom;
+		border-bottom-color: var(--rule-strong);
+	}
+
+	td:first-child {
+		font-weight: normal;
+		text-align: left;
+	}
 }
 
 // ---- pasteable prompts ----
 
 .spec-prompt {
-	margin: 0 0 1.15rem;
-	border: 1px solid rgba(var(--accent-rgb), 0.18);
-	border-radius: 0.3rem;
-	background: rgba(var(--tint-rgb), 0.14);
+	margin: 1.5rem 0;
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
 	overflow: hidden;
 }
 
@@ -2330,69 +2714,64 @@ body.has-rail .rail--side {
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
-	padding: 0.4rem 0.5rem 0.4rem 0.85rem;
-	background: rgba(var(--tint-rgb), 0.24);
-	border-bottom: 1px solid rgba(var(--accent-rgb), 0.14);
+	padding: 0.625rem 1rem;
+	background: var(--color-card);
+	border-bottom: 1px solid var(--border-color);
 }
 
 .spec-prompt__label {
-	font-family: var(--spec-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.11em;
+	font-family: var(--spec-semi);
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--color-muted);
 }
 
-// Same outline-button treatment as .abstract-toggle, without the chevron.
 .spec-copy {
 	flex: none;
-	padding: 0.3rem 0.6rem 0.25rem;
+	padding: 0.3rem 0.625rem;
 	background: transparent;
-	border: 1px solid rgba(var(--accent-rgb), 0.5);
-	border-radius: 0;
+	border: 1px solid var(--accent);
+	border-radius: 4px;
 	color: var(--accent);
 	cursor: pointer;
-	font-family: var(--spec-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	line-height: 1;
-	transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+	font-family: var(--spec-semi);
+	font-size: 0.75rem;
+	line-height: 1.2;
+	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .spec-copy:hover {
-	background: rgba(var(--accent-rgb), 0.08);
-	border-color: rgba(var(--accent-rgb), 0.7);
+	background: rgba(var(--accent-rgb), 0.06);
 }
 
 .spec-copy.is-copied {
 	background: var(--accent);
-	border-color: var(--accent);
-	color: var(--color-surface);
+	color: var(--color-bg);
 }
 
 .spec-prompt .spec-prompt__body {
 	margin: 0;
-	padding: 1rem 1.15rem;
+	padding: 1rem;
 	font-family: var(--spec-mono);
 	font-size: 0.875rem;
-	line-height: 1.7;
+	line-height: 1.65;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+
+	code {
+		padding: 0;
+		background: none;
+		font-size: 1em;
+	}
 }
 
 .spec-prompt ul.spec-prompt__body {
 	padding-left: 2.3rem;
+	white-space: normal;
 }
 
-.spec-prompt ul.spec-prompt__body li {
-	line-height: 1.6;
-}
-
-// A file shown in a prompt box, such as a memory note or a settings line:
-// wrapped rather than scrolled, in the box's own type, without the theme's
-// pre styling.
 .spec-prompt pre.spec-prompt__body {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
 	background: none;
 	border: 0;
 	border-radius: 0;
@@ -2402,38 +2781,34 @@ body.has-rail .rail--side {
 // ---- vague / usable comparison ----
 
 .spec-compare {
-	margin: 0 0 1.6rem;
+	margin: 1.5rem 0;
 }
 
 .spec-compare__pair {
-	border: 1px solid var(--border-color);
-	border-radius: 0.3rem;
-	overflow: hidden;
-}
+	padding: 0.625rem 0;
+	border-top: 1px solid var(--border-color);
 
-.spec-compare__pair + .spec-compare__pair {
-	margin-top: 0.85rem;
+	&:last-child {
+		border-bottom: 1px solid var(--border-color);
+	}
 }
 
 .spec-compare__row {
-	display: flex;
-	gap: 0.85rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 6fr);
+	gap: 0.25rem 1.25rem;
 	align-items: baseline;
-	padding: 0.7rem 0.95rem;
+	padding: 0.375rem 0;
 }
 
-.spec-compare__row--vague {
-	background: rgba(var(--tint-rgb), 0.14);
-	border-bottom: 1px dashed var(--border-color);
+.spec-compare__row--vague > span:last-child {
 	color: var(--color-muted);
 }
 
 .spec-compare__tag {
-	flex: none;
-	width: 5.2rem;
-	font-family: var(--spec-mono);
-	font-size: 0.64rem;
-	letter-spacing: 0.11em;
+	font-family: var(--spec-semi);
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--color-muted);
 }
@@ -2442,40 +2817,145 @@ body.has-rail .rail--side {
 	color: var(--accent);
 }
 
+// ---- one step at a time (javascript/stepper.js) ----
+
+.stepper__dots {
+	margin: 2.5rem 0 0;
+
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	li {
+		margin: 0;
+	}
+
+	button {
+		width: 2.125rem;
+		height: 2.125rem;
+		padding: 0;
+		font-family: var(--spec-semi);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-muted);
+		background: none;
+		border: 1px solid var(--rule-strong);
+		border-radius: 50%;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--accent);
+			border-color: var(--accent);
+		}
+
+		&[aria-current="step"] {
+			color: var(--color-bg);
+			background: var(--accent);
+			border-color: var(--accent);
+		}
+	}
+}
+
+.stepper--on .spec-step:first-of-type,
+.stepper--on .stepper__dots + .spec-step {
+	margin-top: 3.5rem;
+}
+
+// Previous on the left, next on the right, each in half the row.
+.stepper__nav {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 1rem;
+	margin: 3rem 0 0;
+	padding: 1.25rem 0 0;
+	border-top: 1px solid var(--border-color);
+
+	button {
+		padding: 0.75rem 1rem;
+		font-family: var(--spec-semi);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		text-align: left;
+		color: var(--accent);
+		background: none;
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--accent);
+		}
+	}
+
+	.stepper__prev {
+		justify-self: start;
+	}
+
+	.stepper__next {
+		grid-column: 2;
+		justify-self: end;
+		text-align: right;
+	}
+}
+
+// The help box follows whichever step shows.
+.stepper--on .spec-panel--help {
+	margin-top: 3.5rem;
+}
+
 @media all and (max-width: 860px) {
 	.spec-shell {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.rail--checklist {
 		position: static;
-		margin-bottom: 1.6rem;
-		padding: 0 0 1.2rem;
+		margin-bottom: 1.75rem;
+		padding: 0 0 1.25rem;
 		border-bottom: 1px solid var(--border-color);
 	}
 }
 
 @media all and (max-width: 620px) {
 	.spec-compare__row {
-		flex-direction: column;
-		gap: 0.25rem;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.spec-compare__tag {
-		width: auto;
+	// One button to a row, each the full width.
+	.stepper__nav {
+		grid-template-columns: minmax(0, 1fr);
+
+		.stepper__prev,
+		.stepper__next {
+			grid-column: auto;
+			justify-self: stretch;
+		}
+
+		> span {
+			display: none;
+		}
 	}
 
 	.spec-panel {
-		padding: 1.2rem 1.1rem 1.15rem;
+		padding: 1.25rem 1.125rem;
+	}
+
+	.spec-changes {
+		padding: 0 1.125rem;
 	}
 }
 
-// The printed page is a standalone handout, so the site chrome goes and the
-// contents rail stays.
+// The printed page is a standalone handout: no site chrome, every step, and
+// no controls.
 @media print {
-	// Scoped to this page's body class, because every other page still wants
-	// its chrome and its card on paper. The matching html rule cannot be scoped
-	// that way and stays inline on the page.
+	// Scoped to these pages' body classes, because every other page still
+	// wants its chrome on paper. The matching html rule cannot be scoped that
+	// way and stays inline on each page.
 	body.page-writing-a-teaching-specification,
 	body.page-building-a-course-with-a-teaching-specification {
 		background: #fff;
@@ -2488,33 +2968,37 @@ body.has-rail .rail--side {
 		display: none;
 	}
 
-	// Flatten the card so the page background does not print as a grey slab.
 	body.page-writing-a-teaching-specification .main-wrapper,
 	body.page-building-a-course-with-a-teaching-specification .main-wrapper {
 		max-width: none;
 		margin: 0;
 		padding: 0;
-		background: none;
-		box-shadow: none;
-		border-radius: 0;
 	}
 
-	.spec-shell {
-		grid-template-columns: 1fr;
+	.spec-shell,
+	.rail-layout {
+		display: block;
 	}
 
 	.rail--checklist {
 		position: static;
-		margin-bottom: 1.7rem;
-		padding: 0 0 1.2rem;
+		margin-bottom: 1.75rem;
+		padding: 0 0 1.25rem;
 		border-bottom: 1px solid var(--border-color);
+	}
+
+	// Every step, whichever one was showing.
+	.stepper--on .spec-step[hidden] {
+		display: block !important;
 	}
 
 	// Everything that only means something to a cursor.
 	.spec-copy,
 	.spec-check,
 	.spec-check-gap,
-	.spec-progress {
+	.spec-progress,
+	.stepper__dots,
+	.stepper__nav {
 		display: none;
 	}
 
@@ -2556,12 +3040,14 @@ body.has-rail .rail--side {
    ======================================================================== */
 
 .shot {
-	margin: 0.6rem 0 1.6rem;
+	margin: 1rem 0 0;
 }
 
+// Every screenshot shows 880px wide, or the column's width when that is
+// narrower, whatever its own size: one width down the page.
 .shot a {
 	display: block;
-	width: fit-content;
+	width: 55rem;            // 880px
 	max-width: 100%;
 	cursor: zoom-in;
 }
@@ -2570,10 +3056,18 @@ body.has-rail .rail--side {
 .shot img {
 	box-sizing: border-box;
 	display: block;
-	max-width: 100%;
+	width: 100%;
 	height: auto;
 	border: 1px solid var(--border-color);
-	border-radius: 0.4rem;
+	border-radius: 6px;
+}
+
+.shot figcaption {
+	margin: 0.75rem 0 0;
+}
+
+.shot--hero {
+	margin: 2.25rem 0 0;
 }
 
 .shot .shot__dark {
@@ -2588,3 +3082,321 @@ html[data-theme="dark"] .shot .shot__dark {
 	display: block;
 }
 
+
+/* ========================================================================
+   GRADEBOOK and REEL - /pedagogy/gradebook/
+
+   .gb: the page's text. .btn: a link set as a button, filled for the main
+   action (.btn--primary). .reel: the features, a slide per group, with a
+   chip for each group and arrows (javascript/reel.js). Without the script
+   the bar stays hidden and every slide shows under its heading; with it,
+   .reel--on hides the headings from sight, since the chips name the groups.
+   ======================================================================== */
+
+.gb {
+	> p {
+		margin: 0 0 1rem;
+	}
+
+	> p:first-child {
+		margin-top: 0;
+	}
+
+	h2 {
+		margin: 4rem 0 1.25rem;
+	}
+}
+
+.gb__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0 0 1.5rem;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	box-sizing: border-box;
+	padding: 0.75rem 1.125rem;
+	font-family: $base-font-semibold;
+	font-size: 0.875rem;
+	line-height: 1;
+	color: var(--accent);
+	text-decoration: none;
+	background: none;
+	border: 1px solid var(--accent);
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+
+	&:hover {
+		color: var(--accent);
+		text-decoration: none;
+		background: rgba(var(--accent-rgb), 0.06);
+	}
+}
+
+.btn--primary,
+.btn--primary:hover {
+	color: var(--color-bg);
+	background: var(--accent);
+}
+
+.btn--primary:hover {
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
+}
+
+.reel {
+	margin: 4rem 0 0;
+	padding: 1.75rem 0 0;
+	border-top: 1px solid var(--border-color);
+}
+
+.reel__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 1.5rem;
+	margin: 0 0 1.5rem;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.reel__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.reel__chip {
+	-webkit-appearance: none;
+	appearance: none;
+	min-height: 2.25rem;
+	padding: 0.5rem 0.875rem;
+	font-family: $base-font-semibold;
+	font-size: 0.8125rem;
+	line-height: 1;
+	color: var(--color-text);
+	background: none;
+	border: 1px solid var(--rule-strong);
+	border-radius: 999px;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+	&:hover {
+		border-color: var(--accent);
+	}
+
+	&[aria-pressed="true"] {
+		color: var(--color-bg);
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+}
+
+.reel__nav {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	font-family: $base-font;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.reel__arrow {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0 0 3px;
+	font-size: 1.375rem;
+	line-height: 1;
+	color: var(--accent);
+	background: none;
+	border: 1px solid var(--rule-strong);
+	border-radius: 50%;
+	cursor: pointer;
+
+	&:disabled {
+		color: var(--rule-strong);
+		cursor: default;
+	}
+}
+
+.reel__slide > h2 {
+	margin: 2.5rem 0 1rem;
+}
+
+.reel__slide:first-of-type > h2 {
+	margin-top: 0;
+}
+
+.reel--on .reel__slide > h2 {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.reel__item + .reel__item {
+	margin-top: 2.75rem;
+}
+
+.reel__text {
+	ul {
+		margin: 0.375rem 0 0.625rem;
+		padding-left: 1.25em;
+	}
+
+	li {
+		margin: 0.2rem 0;
+	}
+
+	li::marker {
+		color: var(--accent);
+	}
+
+	> ul:last-child {
+		margin-bottom: 0;
+	}
+}
+
+// Whatever the script has hidden stays hidden, whatever display it has.
+.reel [hidden] {
+	display: none !important;
+}
+
+// ---- the Photos page ----
+
+.reel--photos {
+	margin: 0;
+	padding: 0;
+	border-top: 0;
+}
+
+.reel__stage {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 1rem;
+}
+
+.reel__slides {
+	min-width: 0;
+}
+
+// Without the script every photo shows in turn.
+.reel__photo + .reel__photo {
+	margin-top: 3rem;
+}
+
+.reel--on .reel__photo + .reel__photo {
+	margin-top: 0;
+}
+
+.reel__photo {
+	margin: 0;
+	text-align: center;
+
+	figcaption {
+		margin: 0.875rem 0 0;
+	}
+}
+
+.reel__photo-link {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 35rem;          // 560px, the tallest a photo shows
+
+	img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		border-radius: 6px;
+	}
+}
+
+.reel--photos .reel__arrow {
+	width: 2.75rem;
+	height: 2.75rem;
+	font-size: 1.625rem;
+	background: var(--color-bg);
+}
+
+.reel--photos .reel__count {
+	margin: 0.375rem 0 0;
+	text-align: center;
+	font-family: $base-font;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.reel__thumbs {
+	list-style: none;
+	margin: 1.25rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.625rem;
+
+	li {
+		margin: 0;
+	}
+}
+
+.reel__chip.reel__thumb {
+	min-height: 0;
+	padding: 0;
+	line-height: 0;
+	background: none;
+	border: 2px solid transparent;
+	border-radius: 6px;
+	opacity: 0.7;
+
+	img {
+		display: block;
+		width: auto;
+		height: 4.5rem;     // 72px
+		border-radius: 4px;
+	}
+
+	&:hover {
+		opacity: 1;
+	}
+
+	&[aria-pressed="true"] {
+		background: none;
+		border-color: var(--accent);
+		opacity: 1;
+	}
+}
+
+@media all and (max-width: 700px) {
+	.reel__photo-link {
+		height: 26.25rem;   // 420px
+	}
+
+	.reel__stage {
+		gap: 0.5rem;
+	}
+
+	.reel--photos .reel__arrow {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+}

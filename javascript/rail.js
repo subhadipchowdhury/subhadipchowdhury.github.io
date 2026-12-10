@@ -62,6 +62,12 @@ document.addEventListener("DOMContentLoaded", function () {
   function paint() {
     queued = false;
 
+    // A page that shows one step at a time marks its own rail
+    // (javascript/stepper.js).
+    if (document.querySelector(".stepper--on")) {
+      return;
+    }
+
     var trigger = parseFloat(getComputedStyle(rail).top);
     var id = sections[0].id;
 
