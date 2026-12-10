@@ -13,6 +13,20 @@ description: "Personal academic website of Subhadip Chowdhury: teaching, pedagog
 # teaching/labs/notebooks/ is excluded too. Colab opens a notebook from its
 # GitHub blob URL, never from this site, and a lab is the way into its notebook,
 # so serving the .ipynb files would only publish a route around the puzzles.
+#
+# assets/talks/ holds the slides and handouts for the talks on the Pedagogy and
+# Mentoring pages. Neither page links them, so they stay in the repo but are not
+# published.
+#
+# research/Research_Statement_long.pdf is the October 2022 statement, replaced
+# by Research_Statement.pdf. Kept in the repo, not published.
+#
+# assets/papers/2009ADP.pdf, 2010SummerResearch.pdf and 2011SRFP.pdf are
+# undergraduate project reports. No page links them, so they stay in the repo
+# but are not published.
+#
+# assets/photos/me_2018_Jun_2.jpg is a square crop of me_2018_Jun.jpg that the
+# Photos page does not list. Kept in the repo, not published.
 exclude:
   - deploy
   - stylesheet.scss
@@ -20,6 +34,12 @@ exclude:
   - teaching/labs/notebooks
   - HANDOFF.md
   - assets/CV/CV.tex
+  - assets/talks
+  - research/Research_Statement_long.pdf
+  - assets/papers/2009ADP.pdf
+  - assets/papers/2010SummerResearch.pdf
+  - assets/papers/2011SRFP.pdf
+  - assets/photos/me_2018_Jun_2.jpg
 
 defaults:
 

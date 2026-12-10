@@ -34,3 +34,6 @@ assets/CV/*.xdv
 # to the university, so they travel through OneDrive with the source.
 assets/CV/*.otf
 assets/CV/*.ttf
+
+# Files the Claude desktop app saves into this folder. Not part of the site.
+Claude outputs/
