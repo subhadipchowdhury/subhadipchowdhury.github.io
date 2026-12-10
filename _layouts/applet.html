@@ -40,7 +40,7 @@ layout: compress
     <script src="{{ src | relative_url }}"></script>
     {% endfor %}
 
-    <div class="shell-bar">
+    <header class="shell-bar">
       <div class="shell-bar__inner">
         <a class="shell-bar__back" href="{{ '/teaching/labs/' | relative_url }}">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -48,7 +48,7 @@ layout: compress
         </a>
         {% include theme_toggle.html variant="bar" %}
       </div>
-    </div>
+    </header>
 
     <main class="main-wrapper">
       <div class="ap" id="ap-root">
