@@ -1,7 +1,6 @@
 ---
 layout: default
 title: Building a Course With a Teaching Specification
-rail: true
 description: How I keep a teaching specification as a set of files in the folder where a course lives, with Claude Code working in it, and keep it current over a quarter. A companion to the Teaching Matters column.
 ---
 
@@ -40,11 +39,22 @@ description: How I keep a teaching specification as a set of files in the folder
 </ul>
 {% endcapture %}
 
+{% comment %}
+  The title spans the page, with the rail and the guide side by side under
+  it (.rail-layout, under RAIL in css/stylesheet.scss). javascript/stepper.js
+  shows one step at a time, with a row of numbered buttons above the steps
+  and a link to the previous and next step under each one, and marks the
+  rail; without it every step shows in turn. A link to a step, or to
+  anything in one, opens that step. Printing shows every step.
+{% endcomment %}
+
+{% include page_title.html title=page.title %}
+
+<div class="rail-layout spec-guide stepper">
+
 {% include rail.html variant="side" entries=entries %}
 
-<div class="spec-guide">
-
-  {% include page_title.html title=page.title %}
+<div class="rail-layout__body">
   {% include rail.html variant="top" entries=entries %}
 
     <div class="spec-body">
@@ -371,10 +381,13 @@ a step works. If it is algebra the reader can do at a glance, write it in.</pre>
 
     </div>
 </div>
+</div>
+
+<script defer src="{{ '/javascript/stepper.js' | relative_url }}"></script>
 
 <script>
   // Copy buttons on the pasteable prompts, and the "What changed" panel.
-  // javascript/rail.js marks the step being read.
+  // javascript/stepper.js shows the steps and marks the rail.
   (function () {
     /* ---- copy buttons ---- */
 
