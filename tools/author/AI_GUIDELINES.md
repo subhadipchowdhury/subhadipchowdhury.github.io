@@ -128,9 +128,14 @@ setting expectations for a student's are different statements in different
 voices, and blending them into one paragraph reads as though the second is
 excusing the first.
 
-A shorter version, the same three points compressed into three paragraphs, sits
-in the footer of the library index at `teaching/labs/index.html` under
-`.cat-ai`. A student who never opens a lab still sees it there.
+The library index at `teaching/labs/index.html` carries two of the three
+points, under two headings. "Your data" says that everything is computed in the
+browser, that no AI service sits behind the pages, and that a map's progress
+stays in the browser's local storage. "How I used AI" (`.cat-ai`) is the shared
+part 2 paragraph. Part 3 is not repeated there: on a page with no exercise
+attached it read as a lecture to students who already know it, so it stays on
+the lab and map pages, where it is tied to the work in front of the student.
+Dip's call, 2026-12-10.
 
 Part 2 is one paragraph, worded identically in five places: `_layouts/lab.html`,
 `_layouts/map.html`, `_layouts/applet.html`, `teaching/labs/index.html` and

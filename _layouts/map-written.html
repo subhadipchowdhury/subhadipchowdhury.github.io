@@ -40,7 +40,7 @@ layout: compress
       <div class="shell-bar__inner">
         <a class="shell-bar__back" href="{{ '/teaching/labs/' | relative_url }}">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-          <span>Labs and Applets</span>
+          <span>Applets and Concept Maps</span>
         </a>
         {% include theme_toggle.html variant="bar" %}
       </div>
@@ -62,31 +62,30 @@ layout: compress
         most of the mathematics myself. I've probably missed some mistakes, and they're my responsibility. I don't see what you write here, and neither does anyone else, until you hand it in.</p>
 
         <details class="shell-foot__more">
-          <summary>How these maps were built, and what I expect from you</summary>
+          <summary>About these maps</summary>
           <div class="shell-foot__body">
             <section class="shell-foot__sec">
-              <h2>How these maps were built</h2>
+              <h2>Using AI on these maps</h2>
+              <p>{{ page.ai_use }}</p>
+            </section>
+
+            <section class="shell-foot__sec">
+              <h2>Your data</h2>
+              <p>There's no AI service behind this page. Your answers are saved in your own browser.</p>
+            </section>
+
+            <section class="shell-foot__sec">
+              <h2>How I used AI</h2>
               <p>I follow the <a href="https://leidendeclaration.ai/">Leiden Declaration on Artificial Intelligence and Mathematics</a>, so here's how I used AI. I built the puzzle engine, the concept maps, the
               applets, the build pipeline and the first drafts of the writing
               with the help of a large language model. I've read and checked most of the mathematical claims, the hints and the wrong-answer messages myself, but I've almost certainly missed some small errors. They're my responsibility, and I'd like to hear about them. If something on one of
               these pages contradicts what you've worked out carefully, trust
               your own reasoning and tell me.</p>
-
-              <p>There's no AI service behind this page. Your answers are saved in your own browser.</p>
-            </section>
-
-            <section class="shell-foot__sec">
-              <h2>Using AI on these maps</h2>
-              <p>{{ page.ai_use }}</p>
             </section>
           </div>
         </details>
 
-        <p class="shell-foot__licence">Contents by Subhadip Chowdhury, licensed
-        under a <a rel="license"
-        href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative
-        Commons Attribution-NonCommercial-ShareAlike 4.0 International
-        License</a>.</p>
+        <p class="shell-foot__licence">&copy; {{ site.time | date: "%Y" }} Subhadip Chowdhury &middot; <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
       </div>
     </footer>
   </body>
