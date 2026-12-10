@@ -19,7 +19,8 @@
 
 	{% assign meta_description = page.description | default: site.description | default: "Personal academic website of Subhadip Chowdhury." %}
 	{% assign canonical_url = page.url | absolute_url %}
-	{% assign og_image = page.og_image | default: '/assets/photos/me_small.jpg' | absolute_url %}
+	{% comment %} Link previews: a 1200px copy of me_small.jpg, about 150 KB. {% endcomment %}
+	{% assign og_image = page.og_image | default: '/assets/photos/me_1200.jpg' | absolute_url %}
 
 	{% comment %} A page that renders its own mathematics sets mathjax: false (see tools/KATEX_MIGRATION_PLAN.md). {% endcomment %}
 	{% unless page.mathjax == false %}

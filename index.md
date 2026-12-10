@@ -7,7 +7,7 @@ description: Assistant Instructional Professor at the University of Chicago. Tea
 {% comment %}
   The home page. Styled under HOME in css/stylesheet.scss. The portrait is
   me_368.jpg, a 368px copy of me_small.jpg for its 184px circle; link
-  previews (og:image in _includes/head.html) still use me_small.jpg. The biography
+  previews (og:image in _includes/head.html) use me_1200.jpg. The biography
   sits under the name, so it keeps the id of the Biography heading it
   replaced; each section keeps the id kramdown gave its heading.
 {% endcomment %}
