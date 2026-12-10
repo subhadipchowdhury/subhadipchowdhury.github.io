@@ -83,10 +83,11 @@ html[data-theme="dark"] {
 
 .cm h1 {
   font-family: var(--shell-serif);
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
-  line-height: 1.15;
-  margin: 0 0 0.4rem;
-  color: var(--accent);
+  font-weight: normal;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  line-height: 1.1;
+  margin: 0 0 0.55em;
+  color: var(--color-text);
 }
 
 .cm h2 {
@@ -98,9 +99,12 @@ html[data-theme="dark"] {
   margin: 0 0 0.7rem;
 }
 
+/* The intro is reading text, so it takes the site's serif. */
 .cm-intro {
   margin: 0 0 1.2rem;
-  line-height: 1.6;
+  font-family: var(--shell-serif);
+  font-size: 1.1875rem;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
@@ -158,8 +162,10 @@ html[data-theme="dark"] {
 
 .cm-btn:hover { border-color: var(--accent); color: var(--accent); }
 .cm-btn[disabled] { opacity: 0.45; cursor: default; }
-.cm-btn--primary { color: #ffffff; background: var(--cm-equiv); border-color: transparent; }
-.cm-btn--primary:hover { color: #ffffff; filter: brightness(1.08); border-color: transparent; }
+/* The site's accent, with the page colour for its text: white on maroon, and
+   near-black on the dark theme's lake blue, which white would not clear. */
+.cm-btn--primary { color: var(--color-bg); background: var(--accent); border-color: var(--accent); }
+.cm-btn--primary:hover { color: var(--color-bg); filter: brightness(1.08); border-color: var(--accent); }
 
 .cm :focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -405,13 +411,12 @@ html[data-theme="dark"] {
   gap: 0.9rem;
   margin: 0 0 1.1rem;
   padding: 0.9rem 1.1rem;
-  background: var(--cm-panel);
-  border: 1px solid var(--cm-panel-border);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
+  background: var(--color-card);
+  border: 0;
+  border-radius: 6px;
 }
 
-.cm-paper__lede { flex: 1 1 22rem; margin: 0; font-size: 0.92rem; line-height: 1.55; }
+.cm-paper__lede { flex: 1 1 22rem; margin: 0; font-family: var(--shell-serif); font-size: 1.0625rem; line-height: 1.55; }
 
 /* --------------------------------------------------------------------------
  * The board: the sentences beside the arrows drawn so far

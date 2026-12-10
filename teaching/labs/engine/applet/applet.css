@@ -100,10 +100,11 @@ html[data-theme="dark"] {
 
 .ap h1 {
   font-family: var(--shell-serif);
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
-  line-height: 1.15;
-  margin: 0 0 0.4rem;
-  color: var(--accent);
+  font-weight: normal;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  line-height: 1.1;
+  margin: 0 0 0.55em;
+  color: var(--color-text);
 }
 
 .ap h2 {
@@ -115,10 +116,13 @@ html[data-theme="dark"] {
   margin: 0 0 0.7rem;
 }
 
+/* The lede is reading text, so it takes the site's serif. */
 .ap-lede {
   margin: 0 0 1.4rem;
+  font-family: var(--shell-serif);
+  font-size: 1.1875rem;
   line-height: 1.55;
-  color: var(--color-muted);
+  color: var(--color-text);
   text-wrap: pretty;
 }
 
@@ -245,7 +249,7 @@ html[data-theme="dark"] {
   margin-top: -5.5px;
   border-radius: 50%;
   border: 2px solid var(--color-surface);
-  background: var(--ap-series-1);
+  background: var(--accent);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -260,7 +264,7 @@ html[data-theme="dark"] {
   height: 15px;
   border-radius: 50%;
   border: 2px solid var(--color-surface);
-  background: var(--ap-series-1);
+  background: var(--accent);
 }
 
 .ap-btn {
@@ -282,16 +286,18 @@ html[data-theme="dark"] {
 .ap-btn:hover { border-color: var(--accent); color: var(--accent); }
 .ap-btn:active { transform: translateY(1px); }
 
+/* The site's accent, with the page colour for its text: white on maroon, and
+   near-black on the dark theme's lake blue, which white would not clear. */
 .ap-btn--primary {
-  color: #ffffff;
-  background: var(--ap-series-1);
-  border-color: transparent;
+  color: var(--color-bg);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .ap-btn--primary:hover {
-  color: #ffffff;
+  color: var(--color-bg);
   filter: brightness(1.08);
-  border-color: transparent;
+  border-color: var(--accent);
 }
 
 /* The running state is a different word as well as a different colour, so the

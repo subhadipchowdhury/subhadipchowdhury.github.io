@@ -1,465 +1,325 @@
 ---
 layout: default
-title: Labs and Applets
+title: Applets and Concept Maps
 parentnav: Teaching
 subnav_weight: 23
-blurb: Guided computational labs, interactive applets, and concept maps for different courses.
-description: Guided labs, applets, and concept maps for undergraduate mathematics.
+blurb: Interactive applets and concept maps for different courses.
+description: Applets and concept maps for undergraduate mathematics.
 ---
 
 {% raw %}
-<!-- Type is the site's own: UChicagoSerif headings, UChicagoSansSerif text, IBM
-     Plex Mono for code. All three load site-wide from _includes/head.html. -->
-
-<!-- Jelly UI (self-hosted, see vendor/jelly/) -->
-<script type="module" src="vendor/jelly/dist/jelly.js"></script>
-
-<script>
-  // Jelly carries its own light and dark token sets, selected by
-  // html[data-jelly-mode]; left unset it follows the OS preference, which
-  // would go dark while the site is still light. Pin it to the site's own
-  // theme instead and keep it in sync when the site's theme toggle flips.
-  (function () {
-    var root = document.documentElement;
-    function sync() {
-      root.setAttribute('data-jelly-mode', root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-    }
-    sync();
-    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  })();
-</script>
+<!-- Styled here and on the site's tokens (css/stylesheet.scss), so the
+     dark-mode toggle re-skins the page. The controls are the browser's own:
+     a search field, buttons for the courses, and two selects. -->
 
 <style>
-  /* This page fills the site content card edge-to-edge with its own paper
-     surface rather than the site background. Every themeable color is a token
-     below, so the site's dark-mode toggle re-skins the whole page at once. */
-  body.page-labs-and-applets .main-wrapper {
-    padding: 0;
-    background: var(--cat-page);
-    overflow: hidden;
-  }
+  .cat__sub { margin: 0; }
 
-  /* Light palette. The tokens live on the body (not .cat-library) because
-     .main-wrapper above sits outside the library container. The body class is
-     built from page.title in _layouts/default.html, so it tracks the page name. */
-  body.page-labs-and-applets {
-    --cat-maroon: #800000;
-    --cat-ink: #161512;
-
-    --cat-page: #FBF9F6;
-    --cat-sticky: #FBF9F6f2;          /* sticky bar: page color, semi-opaque */
-    --cat-text: #000000b3;            /* body copy */
-    --cat-soft: #00000099;            /* blurbs */
-    --cat-faint: #00000073;           /* filenames, labels */
-    --cat-fainter: #00000047;         /* ink on a disabled Start button */
-
-    --cat-card-bg: #ffffff;
-    --cat-card-border: #00000010;
-    --cat-card-shadow: 0 14px 32px -22px #00000066;
-    --cat-card-shadow-hover: 0 24px 48px -22px #00000073;
-    --cat-banner-from: #F5F2EC;       /* card header wash */
-    --cat-banner-to: #ECE8E1;
-    --cat-banner-hatch: #0000000a;    /* diagonal hatch over the wash */
-    --cat-pill-bg: #ffffffec;         /* course pill floating on the banner */
-    --cat-course-fg: #2c2a26;
-
-    --cat-chip-bg: #00000008;         /* library pills, disabled Start button */
-    --cat-chip-border: #0000000f;
-    --cat-hairline: #00000012;        /* sticky bar + footer rules */
-    --cat-start-fg: #ffffff;          /* ink on the Start button */
-
-    --cat-draft-bg: #FBEFD6;  --cat-draft-fg: #9A6B15;
-    --cat-plan-bg: #ECEAE6;   --cat-plan-fg: #6B6B6B;
-  }
-
-  /* Dark palette. Warm charcoals rather than the site's neutral greys, so the
-     page keeps the warm-paper character it has in light mode. */
-  html[data-theme="dark"] body.page-labs-and-applets {
-    /* Maroon goes near-black on a dark ground; this is the same hue lifted
-       into a legible range (the site swaps to lake blue, which fights the
-       warm surfaces here). */
-    --cat-maroon: #E08A84;
-    --cat-ink: #EDE9E3;
-
-    --cat-page: #191816;
-    --cat-sticky: #191816f0;
-    --cat-text: #ffffffb3;
-    --cat-soft: #ffffff99;
-    --cat-faint: #ffffff73;
-    --cat-fainter: #ffffff47;
-
-    --cat-card-bg: #232120;
-    --cat-card-border: #ffffff14;
-    --cat-card-shadow: 0 14px 32px -20px #000000b3;
-    --cat-card-shadow-hover: 0 24px 48px -20px #000000cc;
-    --cat-banner-from: #2A2724;
-    --cat-banner-to: #211E1B;
-    --cat-banner-hatch: #ffffff0a;
-    --cat-pill-bg: #232120eb;
-    --cat-course-fg: #D8D3CB;
-
-    --cat-chip-bg: #ffffff0d;
-    --cat-chip-border: #ffffff1a;
-    --cat-hairline: #ffffff14;
-    --cat-start-fg: #141210;
-
-    --cat-draft-bg: #CE8A2C2e;  --cat-draft-fg: #E5B36A;
-    --cat-plan-bg: #ffffff12;   --cat-plan-fg: #A9A6A0;
-  }
-
-  /* `cat-` throughout is this page's private prefix, for the catalogue this page
-     is. It is named for what the page does rather than for what it is called,
-     because the title has already changed twice and each change orphaned the
-     prefix. The lab pages use `lab-`, in engine/lab/lab.css. */
-  .cat-library {
-    /* Each brand sans weight is its own family name, as everywhere else on the
-       site, so weight is selected by family and font-weight stays normal. The
-       serif does carry real weight axes (400/600/700) on one family name. */
-    --cat-serif: "UChicagoSerif", Georgia, serif;
-    --cat-sans:  "UChicagoSansSerif-Regular", system-ui, sans-serif;
-    --cat-light: "UChicagoSansSerif-Light", system-ui, sans-serif;
-    --cat-semi:  "UChicagoSansSerif-SemiBold", system-ui, sans-serif;
-    --cat-mono:  "IBM Plex Mono", ui-monospace, monospace;
-
-    --jelly-font-display: var(--cat-serif);
-    --jelly-font-text: var(--cat-sans);
-    --jelly-font-mono: var(--cat-mono);
-    padding: 8px 34px 60px;
-    font-family: var(--cat-sans);
-    color: var(--cat-ink);
-    -webkit-font-smoothing: antialiased;
-  }
-  .cat-library *,
-  .cat-library *::before,
-  .cat-library *::after { box-sizing: border-box; }
-
-  /* Neutralize the site's global link styling inside the library;
-     the design manages colors, weight and hover per element. */
-  .cat-library a { font-family: inherit; font-weight: inherit; transition: none; }
-  .cat-library a:hover { text-decoration: none; }
-
-  /* Header: title block on the left, search on the right; stacks under 760px. */
-  .cat-head {
-    padding: 34px 0 6px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 32px;
-  }
-  .cat-head-text { flex: 1 1 auto; min-width: 0; }
-  .cat-head-search { flex: 0 0 300px; padding-bottom: 5px; }
-  /* jelly-input[size=small] hardcodes width:220px on its host, which clips the
-     placeholder; let it fill the slot instead (and the viewport on mobile). */
-  .cat-head-search jelly-input { width: 100%; }
-
-  /* The brand serif is a Garamond, x-height 0.400 em against the sans's 0.525,
-     so serif sizes run ~25% larger than their sans equivalents would; otherwise
-     headings read as the same optical size as the body text. */
-  .cat-title {
-    font-family: var(--cat-serif);
-    font-weight: 700;
-    font-size: clamp(38px, 5.6vw, 56px);
-    line-height: 1.04;
-    letter-spacing: -.008em;
-    margin: 8px 0 0;
-    color: var(--cat-maroon);
-  }
-  .cat-sub {
-    font-family: var(--cat-light);
-    margin: 14px 0 0;
-    font-size: 16.5px;
-    line-height: 1.6;
-    color: var(--cat-text);
-    text-wrap: pretty;
-  }
-
-  /* ---------- sticky controls ---------- */
-  .cat-sticky {
-    position: sticky;
-    top: 4.9rem;
-    z-index: 5;
-    background: var(--cat-sticky);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    margin: 22px 0 0;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--cat-hairline);
-  }
-  .cat-count { font-size: 13px; letter-spacing: .005em; color: var(--cat-text); }
-  .cat-count strong,
-  .cat-count span { font-family: var(--cat-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .cat-count strong { color: var(--cat-ink); }
-  .cat-tool-label {
-    font-family: var(--cat-semi);
-    font-size: 12px;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--cat-faint);
-  }
-
-  /* ---------- cards ----------
-     Each card carries its course accent inline as --cat-accent-light /
-     --cat-accent-dark; the theme picks one so a toggle needs no re-render. */
-  .cat-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    background: var(--cat-card-bg);
-    border: 1px solid var(--cat-card-border);
-    border-radius: 18px;
-    box-shadow: var(--cat-card-shadow);
-    transition: transform .18s ease, box-shadow .18s ease;
-    --cat-accent: var(--cat-accent-light);
-  }
-  html[data-theme="dark"] .cat-card {
-    --cat-accent: var(--cat-accent-dark);
-  }
-  .cat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--cat-card-shadow-hover);
-  }
-  /* One row, laid out by flex, and it wraps rather than squeezing. The course pill
-     used to shrink and ellipsise so a long name could not overlap the status pill,
-     which cut "Differential Equations" short on a narrow card. Nothing here
-     truncates now: if the two pills do not fit, the status pill drops to a second
-     line. See the text-width rule in CLAUDE.md. */
-  .cat-banner {
+  .cat-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 11px 12px;
-    background:
-      repeating-linear-gradient(135deg, #0000 0 13px, var(--cat-banner-hatch) 13px 14px),
-      linear-gradient(135deg, var(--cat-banner-from), var(--cat-banner-to));
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin: 2.25rem 0 0;
   }
-  .cat-course {
-    font-family: var(--cat-semi);
-    font-size: 11px;
-    color: var(--cat-course-fg);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    background: var(--cat-pill-bg);
-    padding: 5px 10px;
-    border-radius: 999px;
-  }
-  .cat-course-name { white-space: nowrap; }
-  .cat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cat-accent); }
-  /* Only the unfinished cards carry a status pill. Drafts are hidden unless
-     you ask for them. The course pill in the banner is the only other tag a
-     card carries; a card used to name its topic here too and no longer does. */
-  .cat-status {
-    margin-left: auto;
-    flex: none;
-    font-family: var(--cat-semi);
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    font-size: 10px;
-    padding: 5px 9px;
-    border-radius: 999px;
-  }
-  .cat-status-progress { background: var(--cat-draft-bg); color: var(--cat-draft-fg); }
-  .cat-status-planned  { background: var(--cat-plan-bg);  color: var(--cat-plan-fg); }
-  .cat-stamp {
-    font-family: var(--cat-mono);
-    font-size: 10.5px;
-    color: var(--cat-faint);
-  }
-  .cat-lib {
-    font-family: var(--cat-mono);
-    font-size: 10.5px;
-    color: var(--cat-faint);
-    background: var(--cat-chip-bg);
-    border: 1px solid var(--cat-chip-border);
-    padding: 4px 9px;
-    border-radius: 999px;
-  }
-  .cat-card-title {
-    font-family: var(--cat-serif);
-    font-weight: 700;
-    font-size: 21px;
-    line-height: 1.18;
-    letter-spacing: -.005em;
-    color: var(--cat-ink);
-    text-wrap: pretty;
-  }
-  .cat-blurb {
-    font-family: var(--cat-light);
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--cat-soft);
-    text-wrap: pretty;
-  }
-  /* Cards in a row are stretched to the tallest. The slack goes here, which
-     keeps the text block together and pins the button to the bottom edge of
-     every card in the row. */
-  .cat-actions { margin-top: auto; padding-top: 12px; display: flex; }
-  .cat-start {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    font-family: var(--cat-semi);
-    font-size: 12.5px;
-    line-height: 1;
-    background: var(--cat-accent);
-    color: var(--cat-start-fg);
-    padding: 11px 12px;
-    border-radius: 12px;
-    text-decoration: none;
-  }
-  .cat-start.is-off { background: var(--cat-chip-bg); color: var(--cat-fainter); cursor: default; }
 
-  /* ---------- empty state + footer ---------- */
-  .cat-empty { text-align: center; padding: 72px 20px; color: var(--cat-faint); }
-  .cat-empty-title {
-    font-family: var(--cat-serif);
-    font-weight: 700;
-    font-size: 29px;
-    color: var(--cat-maroon);
+  .cat-bar--2 {
+    margin: 1rem 0 0;
+    padding: 0 0 1.125rem;
+    border-bottom: 1px solid var(--border-color);
   }
-  .cat-footer-head {
+
+  .cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cat-chip {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.5rem 0.875rem;
+    font-family: "UChicagoSansSerif-SemiBold", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .cat-chip:hover { border-color: var(--accent); }
+
+  .cat-chip[aria-pressed="true"] {
+    color: var(--color-bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .cat-chip__n {
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  .cat-chip[aria-pressed="true"] .cat-chip__n { color: inherit; opacity: 0.75; }
+
+  /* A course's colour: --cat-accent is set per course in the markup the
+     script writes, and the dark theme swaps in the lighter variant. */
+  .cat-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cat-accent);
+  }
+
+  [data-cat-course] { --cat-accent: var(--cat-accent-light); }
+  html[data-theme="dark"] [data-cat-course] { --cat-accent: var(--cat-accent-dark); }
+
+  /* Grows to fill what the chips leave on the row. */
+  .cat-search {
+    flex: 1 1 15rem;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: 0.625rem 0.875rem;
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+  }
+
+  .cat-count {
+    margin: 0;
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .cat-count strong { color: var(--color-text); }
+
+  .cat-ctls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.375rem;
+  }
+
+  .cat-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5625rem;
+  }
+
+  .cat-ctl__label {
+    font-family: "UChicagoSansSerif-SemiBold", system-ui, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .cat-select {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* As many tracks as fit, each at least 300px or the whole row on a phone. */
+  .cat-cards {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 1.125rem 1.375rem 1.375rem;
+    border: 1px solid var(--border-color);
+    border-top: 5px solid var(--cat-accent);
+    border-radius: 8px;
+  }
+
+  .cat-card__course {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-family: var(--cat-serif);
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--cat-maroon);
+    gap: 0.5rem;
+    margin: 0;
+    font-family: "UChicagoSansSerif-SemiBold", system-ui, sans-serif;
+    font-size: 0.75rem;
+    color: var(--color-muted);
   }
-  .cat-footnote {
-    font-family: var(--cat-light);
-    margin: 9px 0 0;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: var(--cat-text);
-  }
-  .cat-footnote strong { font-family: var(--cat-semi); font-weight: normal; color: var(--cat-ink); }
 
-  /* Two columns, each an unforced reading measure at this width. auto-fit drops
-     to one column when a 300px track stops fitting, so no media query. Grid
-     children default to min-width:auto and would refuse to shrink below their
-     longest word, hence the reset on the column. */
+  .cat-status {
+    margin-left: auto;
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+  }
+
+  .cat-card__title {
+    margin: 0.75rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .cat-card__blurb {
+    margin: 0.625rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .cat-libs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.875rem 0 0;
+  }
+
+  .cat-lib {
+    padding: 0.125rem 0.5rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    background: var(--code-bg);
+    border-radius: 4px;
+  }
+
+  .cat-card__foot {
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
+  .cat-card__stamp {
+    margin: 0.875rem 0 0;
+    font-family: "UChicagoSansSerif-Regular", system-ui, sans-serif;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .cat-card__open {
+    display: inline-block;
+    margin: 0.875rem 0 0;
+    padding: 0.625rem 0.875rem;
+    font-family: "UChicagoSansSerif-SemiBold", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+  }
+
+  .cat-card__open:hover {
+    color: var(--accent);
+    text-decoration: none;
+    background: rgba(var(--accent-rgb), 0.06);
+  }
+
+  .cat-card__open.is-off {
+    color: var(--color-muted);
+    border-color: var(--rule-strong);
+    cursor: default;
+  }
+
+  .cat-empty {
+    margin: 2rem 0 0;
+    padding: 2rem 0;
+    text-align: center;
+  }
+
+  .cat-empty p { margin: 0 0 1rem; }
+
+  /* The two notes at the foot: two columns where they fit, one where not. */
   .cat-foot {
-    margin-top: 52px;
-    padding-top: 26px;
-    border-top: 1px solid var(--cat-hairline);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 24px 46px;
-  }
-  .cat-foot-col { min-width: 0; }
-
-  /* The disclosure spans the whole footer rather than becoming a third column:
-     it is addressed to everyone reading, not a peer of the two how-to blocks,
-     and a third 300px track would narrow those two to make room.
-
-     Spanning the row means the text needs a measure from somewhere, and a
-     max-width is the wrong place to get one: it wraps at half the row and
-     leaves the rest of the width empty. Columns give the same measure and use
-     the space. column-width picks the count off the room available, so this
-     needs no breakpoint of its own. */
-  .cat-ai {
-    grid-column: 1 / -1;
-    min-width: 0;
-    padding-top: 22px;
-    border-top: 1px solid var(--cat-hairline);
-  }
-  .cat-ai-body {
-    columns: 300px;
-    column-gap: 46px;
-  }
-  /* Keep each point whole. One column ending higher than the other reads as
-     ordinary column text; a paragraph split down the middle does not. */
-  .cat-ai-body .cat-footnote {
-    break-inside: avoid;
-    margin: 0 0 9px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem 3rem;
+    margin: 4.5rem 0 0;
+    padding: 2.5rem 0 0;
+    border-top: 1px solid var(--border-color);
   }
 
-  @media (max-width: 760px) {
-    .cat-library { padding: 4px 20px 44px; }
-    .cat-head {
-      display: block;
-      padding-top: 26px;
-    }
-    .cat-head-search { margin-top: 20px; padding-bottom: 0; }
-    .cat-sub { font-size: 15.5px; }
+  .cat-foot-col,
+  .cat-ai { min-width: 0; }
+
+  .cat-footer-head {
+    margin: 0 0 0.875rem;
+    font-family: "UChicagoSerif", Georgia, serif;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--accent);
+  }
+
+  .cat-footnote {
+    margin: 0 0 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
 </style>
 
 <div class="cat-library">
 
-  <!-- ===== HEADER ===== -->
-  <header class="cat-head">
-    <div class="cat-head-text">
-      <h1 class="cat-title">Labs and Applets</h1>
-      <p class="cat-sub">Guided labs, applets, and concept maps for numerical analysis, differential equations, calculus, and real analysis. A lab is an assignment, and you work through it once. An applet and a concept map aren't assignments, so they're here whenever you want them.</p>
-    </div>
-    <div class="cat-head-search">
-      <jelly-input id="cat-search" size="small" type="search" placeholder="Search topic, method, library…"></jelly-input>
-    </div>
-  </header>
+  <h1 class="cat-title">Applets and Concept Maps</h1>
+  <p class="cat__sub">Applets and concept maps for numerical analysis, differential equations, and real analysis. An applet and a concept map aren't assignments, so they're here whenever you want them.</p>
 
-  <!-- ===== STICKY CONTROLS ===== -->
-  <div class="cat-sticky">
-    <div id="cat-chips" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;">
-      <div class="cat-count">Showing <strong id="cat-shown">0</strong> of <span id="cat-total">0</span> activities</div>
-      <div style="display:flex;align-items:center;gap:18px;">
-        <div style="display:flex;align-items:center;gap:9px;">
-          <span class="cat-tool-label">Type</span>
-          <jelly-select id="cat-kind" size="small">
-            <jelly-option value="all">Everything</jelly-option>
-            <jelly-option value="lab">Guided labs</jelly-option>
-            <jelly-option value="applet">Applets</jelly-option>
-            <jelly-option value="map">Concept maps</jelly-option>
-          </jelly-select>
-        </div>
-        <div style="display:flex;align-items:center;gap:9px;">
-          <span class="cat-tool-label">Sort</span>
-          <!-- The default is first in the list as well as in `state`, and init()
-               writes `state` back to both selects so the two cannot disagree. -->
-          <jelly-select id="cat-sort" size="small">
-            <jelly-option value="updated">Last updated</jelly-option>
-            <jelly-option value="course">By course</jelly-option>
-            <jelly-option value="az">Title A–Z</jelly-option>
-          </jelly-select>
-        </div>
-        <jelly-switch id="cat-drafts" size="small">Show work in progress</jelly-switch>
-      </div>
+  <div class="cat-bar">
+    <div id="cat-chips" class="cat-chips" role="group" aria-label="Courses"></div>
+    <input id="cat-search" class="cat-search" type="search" placeholder="Search topic, method, library…" aria-label="Search the applets and concept maps">
+  </div>
+
+  <div class="cat-bar cat-bar--2">
+    <p class="cat-count">Showing <strong id="cat-shown">0</strong> of <span id="cat-total">0</span> activities</p>
+    <div class="cat-ctls">
+      <label class="cat-ctl"><span class="cat-ctl__label">Type</span>
+        <select id="cat-kind" class="cat-select">
+          <option value="all">Everything</option>
+          <option value="applet">Applets</option>
+          <option value="map">Concept maps</option>
+        </select>
+      </label>
+      <!-- The default is first in the list as well as in `state`, and init()
+           writes `state` back to both selects so the two cannot disagree. -->
+      <label class="cat-ctl"><span class="cat-ctl__label">Sort</span>
+        <select id="cat-sort" class="cat-select">
+          <option value="updated">Last updated</option>
+          <option value="course">By course</option>
+          <option value="az">Title A–Z</option>
+        </select>
+      </label>
     </div>
   </div>
 
   <!-- ===== RESULTS ===== -->
-  <div id="cat-results" style="margin-top:26px;"></div>
+  <div id="cat-results"></div>
 
-  <!-- ===== FOOTER =====
-       Left column is the three kinds of activity, right column is the notebook a
-       lab opens. The snake sits on the Colab heading, which is the half that
-       actually runs Python. -->
   <footer class="cat-foot">
     <div class="cat-foot-col">
-      <div class="cat-footer-head">How these work</div>
-      <p class="cat-footnote">A <strong>guided lab</strong> hands you the algorithms as scrambled pseudocode, and the notebook opens once you've put them back together.</p>
-      <p class="cat-footnote">An <strong>applet</strong> is one page that computes and draws in your browser, with nothing to install and nothing to hand in.</p>
-      <p class="cat-footnote">A <strong>concept map</strong> puts the main ideas of a chapter or a course in boxes. On the real analysis maps the arrows are missing, so you pick a sentence and then the two boxes it runs between. On the numerical analysis maps the arrows are already drawn and numbered, and you write what each one means.</p>
-    </div>
-    <div class="cat-foot-col">
-      <div class="cat-footer-head"><span>🐍</span> Running the notebook</div>
-      <p class="cat-footnote">The notebook a lab opens runs in <strong>Google Colab</strong>, which keeps NumPy, Matplotlib, SymPy and the rest on Google's machines, so there's nothing to install. You do need to be signed in to a Google account, and Colab will ask you to confirm before it runs a notebook it didn't write.</p>
-      <p class="cat-footnote">Your changes aren't saved back here, so use <strong>File &rsaquo; Save a copy in Drive</strong> to keep your work.</p>
-      <p class="cat-footnote">The applets and the concept maps don't use Colab. They run in the page you open, and a map saves your work on your own machine.</p>
+      <div class="cat-footer-head">Your data</div>
+      <p class="cat-footnote">Everything here is computed and drawn in your browser. There's no AI service behind any of these pages, and your work never leaves your computer. A concept map saves your progress in your browser's storage, so you can close it and pick up where you left off.</p>
     </div>
     <div class="cat-ai">
-      <div class="cat-footer-head">How these were built</div>
+      <div class="cat-footer-head">How I used AI</div>
       <div class="cat-ai-body">
         <p class="cat-footnote">I follow the <a href="https://leidendeclaration.ai/">Leiden Declaration on Artificial Intelligence and Mathematics</a>, so here's how I used AI. I built the puzzle engine, the concept maps, the applets, the build pipeline and the first drafts of the writing with the help of a large language model. I've read and checked most of the mathematical claims, the hints and the wrong-answer messages myself, but I've almost certainly missed some small errors. They're my responsibility, and I'd like to hear about them. If something on one of these pages contradicts what you've worked out carefully, trust your own reasoning and tell me.</p>
-        <p class="cat-footnote">There's no AI service behind any of these pages. Your work is checked in your own browser, and your progress is saved on your own computer.</p>
-        <p class="cat-footnote">You could paste any of these puzzles into a chatbot and have the answer in seconds. The blocks are already written for you, so what's left is to decide what order they go in and why. You'll make the same decisions for an algorithm you haven't seen before, so make them yourself here. When you're stuck, use whatever helps you understand the problem, but don't use it to skip the reasoning.</p>
       </div>
     </div>
   </footer>
@@ -470,15 +330,15 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
 (function () {
   "use strict";
 
-  // accentDark is the same hue lifted for the dark theme; the card CSS picks
-  // between the two. Each course also has a Jelly button variant, which is what
-  // colors its chip.
+  // accentDark is the same hue lifted for the dark theme; the CSS picks between
+  // the two. The colour marks a course's chip and the strip along the top of
+  // each of its cards.
   var COURSES = [
-    { key:'intro', name:'Getting Started',     jvariant:'graphite', accent:'#5B6672', accentDark:'#98A3B0' },
-    { key:'na', name:'Numerical Analysis',     jvariant:'mint',  accent:'#2FA97D', accentDark:'#4CC796' },
-    { key:'de', name:'Differential Equations', jvariant:'azure', accent:'#4F7FE0', accentDark:'#7BA4F0' },
-    { key:'calc', name:'Calculus',             jvariant:'amber', accent:'#CE8A2C', accentDark:'#E0A44E' },
-    { key:'analysis', name:'Real Analysis',    jvariant:'rose',  accent:'#D65C82', accentDark:'#EC7C9E' }
+    { key:'intro', name:'Getting Started',     accent:'#5B6672', accentDark:'#98A3B0' },
+    { key:'na', name:'Numerical Analysis',      accent:'#2FA97D', accentDark:'#4CC796' },
+    { key:'de', name:'Differential Equations', accent:'#4F7FE0', accentDark:'#7BA4F0' },
+    { key:'calc', name:'Calculus',             accent:'#CE8A2C', accentDark:'#E0A44E' },
+    { key:'analysis', name:'Real Analysis',     accent:'#D65C82', accentDark:'#EC7C9E' }
   ];
 
   // Shown only on the cards that are not ready; colors are themed in CSS
@@ -518,8 +378,8 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
   // systems" or "root-finding" finds those cards only through this field.
   var ACT = [
     { course:'intro', kind:'lab', topic:'Python & Jupyter', title:'Python & Jupyter: a quick start', blurb:'Get comfortable with Python, numpy, and the notebook interface before diving into the activities.', libs:['numpy','matplotlib','mpmath'], updated:'2026-07-30', status:'drafted', nb:'intro/python_coding_tutorial.ipynb' },
-    { course:'na', kind:'lab', topic:'Interpolation', title:"Runge's phenomenon & Chebyshev nodes", lab:'runge', blurb:'Equally spaced nodes make the interpolant blow up near the ends as the degree rises. Find the nodes that fix it.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'finalized', nb:'na/interpolation_runge_chebyshev.ipynb' },
-    { course:'na', kind:'lab', topic:'Interpolation', title:'Newton form & divided differences', lab:'newton', blurb:'Fill in the divided-difference table, then add one term at a time and see what each new node changes.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'finalized', nb:'na/newton_divided_differences.ipynb' },
+    { course:'na', kind:'lab', topic:'Interpolation', title:"Runge's phenomenon & Chebyshev nodes", lab:'runge', blurb:'Equally spaced nodes make the interpolant blow up near the ends as the degree rises. Find the nodes that fix it.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'drafted', nb:'na/interpolation_runge_chebyshev.ipynb' },
+    { course:'na', kind:'lab', topic:'Interpolation', title:'Newton form & divided differences', lab:'newton', blurb:'Fill in the divided-difference table, then add one term at a time and see what each new node changes.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'drafted', nb:'na/newton_divided_differences.ipynb' },
     { course:'na', kind:'lab', topic:'Interpolation', title:'Cubic splines & boundary conditions', lab:'splines', blurb:'Pin down the curvatures with a tridiagonal system, then measure what the boundary condition costs.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/cubic_splines.ipynb' },
     { course:'na', kind:'lab', topic:'Differentiation', title:'The optimal-h U-curve', lab:'step-size', blurb:'Watch a derivative estimate stop improving as the step shrinks, then change the formula so it stops later and lower.', libs:['numpy','matplotlib','mpmath','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/numerical_differentiation_optimal_h.ipynb' },
     { course:'na', kind:'lab', topic:'Differentiation', title:'Floating point & catastrophic cancellation', blurb:'Measure cancellation against a 50-digit reference, then rewrite the formula to remove it.', libs:['numpy','matplotlib','mpmath','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/floating_point_cancellation.ipynb' },
@@ -555,6 +415,9 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     { course:'analysis', kind:'applet', flavor:'map', topic:'Concept Maps', title:'Sequences and series of functions', blurb:'Rebuild the arrows between pointwise and uniform convergence, and find which theorem needs which.', updated:'2026-05-23', status:'finalized', href:'maps/func-sequences.html' }
   ];
 
+  // showDrafts has no control on the page since 2026-12-10, when the "Show
+  // work in progress" switch came off: the catalogue lists what is here to
+  // use. Set it to true in a browser's console to see every card.
   var state = { courseFilter:'all', kindFilter:'all', query:'', showDrafts:false, sort:'updated' };
 
   // `permalink: pretty` in _config.yml turns page.html into page/index.html, so
@@ -593,7 +456,7 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     var url = a.kind === 'lab' ? pageUrl(LAB_DIR + a.lab) : pageUrl(a.href);
     // The status tag is the master switch. A card is ready only when it is
     // tagged 'finalized' AND the thing it points at exists; flip it to 'drafted'
-    // to hold it back. Everything not ready is hidden until the toggle asks.
+    // to hold it back. Everything not ready is hidden (see showDrafts below).
     var ready = a.status === 'finalized' && !!url;
     // 'In progress' means the thing behind the card exists in some form, so a
     // notebook for a lab or a page for an applet. Everything else is 'Planned'.
@@ -606,11 +469,11 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     };
   }
 
-  // Everything the draft toggle allows, before the course chips and the search
-  // narrow it further. The chip counts and the "of N" total both read off this,
-  // so a chip never advertises cards the current toggle is hiding.
+  // Everything ready to show, before the course chips and the search narrow
+  // it further. The chip counts and the "of N" total both read off this, so a
+  // chip never advertises cards that are hidden.
   // The Type filter belongs here rather than in filteredList, alongside the
-  // draft toggle and not alongside the course chips. Both of those set the scope
+  // draft filter and not alongside the course chips. Both of those set the scope
   // the page is counting; the chips are one filter inside it. Were Type applied
   // later, a course chip would go on advertising the labs while Type said
   // concept maps, and clicking it would give nothing.
@@ -654,65 +517,66 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     return list.slice().sort(orders[state.sort] || orders.updated);
   }
 
+  // The course accent is handed to CSS as custom properties on the element,
+  // so the theme, not this markup, decides which variant is shown.
+  function accentAttrs(light, dark, key) {
+    return ' data-cat-course="' + key + '" style="--cat-accent-light:' + light +
+           ';--cat-accent-dark:' + dark + ';"';
+  }
+
   function cardHTML(a) {
-    // Only a lab has libraries to name, and an empty row would still take its
-    // gap, so the row is left out rather than emptied.
+    // Only a lab has libraries to name, so the row is left out rather than
+    // emptied.
     var libs = (a.raw.libs || []).map(function (lib) {
       return '<span class="cat-lib">' + lib + '</span>';
     }).join('');
-    var libRow = libs ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + libs + '</div>' : '';
+    var libRow = libs ? '<div class="cat-libs">' + libs + '</div>' : '';
 
     // When the thing behind the card last changed, so a card nobody has touched
     // since July says so. Hand-maintained; see HANDOFF.md.
-    var stamp = '<div class="cat-stamp">' +
-      (a.raw.updated ? 'Updated ' + fmtDate(a.raw.updated) : 'Not started') + '</div>';
+    var stamp = '<p class="cat-card__stamp">' +
+      (a.raw.updated ? 'Updated ' + fmtDate(a.raw.updated) : 'Not started') + '</p>';
 
     // A lab card leads to the lab and nowhere else. No direct notebook link and
     // no source download: the lab is what opens the notebook. An applet card
     // leads straight to the applet, since there is nothing to gate.
     var kind = KINDS[a.kindKey];
-    var actions = a.ready
-      ? '<a class="cat-start" href="' + a.url + '">' + kind.open + '</a>'
-      : '<span class="cat-start is-off" title="' +
+    var action = a.ready
+      ? '<a class="cat-card__open" href="' + a.url + '">' + kind.open + '</a>'
+      : '<span class="cat-card__open is-off" title="' +
         (a.statusKey === 'progress' ? kind.pending : 'Coming soon') +
         '">' + kind.open + '</span>';
 
-    // The course accent is handed to CSS as custom properties so the theme,
-    // not this markup, decides which variant is shown.
-    var accentVars = '--cat-accent-light:' + a.accent +
-                     ';--cat-accent-dark:' + a.accentDark + ';';
-
     return '' +
-      '<div class="cat-card" style="' + accentVars + '">' +
-        '<div class="cat-banner">' +
-          '<span class="cat-course">' +
-            '<span class="cat-dot"></span>' +
-            '<span class="cat-course-name">' + a.courseName + '</span>' +
-          '</span>' +
-          (a.ready ? '' :
-            '<span class="cat-status cat-status-' + a.statusKey + '">' + a.statusLabel + '</span>') +
-        '</div>' +
-        '<div style="padding:15px 16px 17px;display:flex;flex-direction:column;gap:9px;flex:1;">' +
-          '<div class="cat-card-title">' + a.raw.title + '</div>' +
-          '<div class="cat-blurb">' + a.raw.blurb + '</div>' +
-          libRow +
-          stamp +
-          '<div class="cat-actions">' + actions + '</div>' +
-        '</div>' +
-      '</div>';
+      '<li class="cat-card"' + accentAttrs(a.accent, a.accentDark, a.raw.course) + '>' +
+        '<p class="cat-card__course"><span class="cat-dot"></span>' + a.courseName +
+          (a.ready ? '' : '<span class="cat-status cat-status-' + a.statusKey + '">' + a.statusLabel + '</span>') +
+        '</p>' +
+        '<h2 class="cat-card__title">' + a.raw.title + '</h2>' +
+        '<p class="cat-card__blurb">' + a.raw.blurb + '</p>' +
+        libRow +
+        '<div class="cat-card__foot">' + stamp + action + '</div>' +
+      '</li>';
   }
 
+  // A chip for All and for each course with something to show. A course with
+  // nothing in the current scope has no chip, rather than one that leads to an
+  // empty page.
   function renderChips() {
     var universe = visibleUniverse();
-    var defs = [{ key:'all', name:'All', jvariant:'graphite', count:universe.length }];
+    var chip = function (key, name, count, attrs) {
+      return '<button type="button" class="cat-chip" data-course="' + key + '" aria-pressed="' +
+        (state.courseFilter === key) + '"' + (attrs || '') + '>' +
+        (attrs ? '<span class="cat-dot"></span>' : '') + name +
+        ' <span class="cat-chip__n">' + count + '</span></button>';
+    };
+    var html = chip('all', 'All', universe.length);
     COURSES.forEach(function (c) {
-      defs.push({ key:c.key, name:c.name, jvariant:c.jvariant, count:universe.filter(function (a) { return a.raw.course === c.key; }).length });
+      var count = universe.filter(function (a) { return a.raw.course === c.key; }).length;
+      if (count > 0 || state.courseFilter === c.key) {
+        html += chip(c.key, c.name, count, accentAttrs(c.accent, c.accentDark, c.key));
+      }
     });
-    var html = defs.map(function (c) {
-      var variant = state.courseFilter === c.key ? c.jvariant : 'white';
-      return '<jelly-button data-course="' + c.key + '" size="small" variant="' + variant + '">' + c.name +
-        ' <span style="opacity:.5;font-variant-numeric:tabular-nums;">' + c.count + '</span></jelly-button>';
-    }).join('');
     document.getElementById('cat-chips').innerHTML = html;
   }
 
@@ -722,22 +586,15 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     document.getElementById('cat-total').textContent = visibleUniverse().length;
     var results = document.getElementById('cat-results');
     if (list.length === 0) {
-      var hint = state.showDrafts
-        ? 'Try a broader search, or clear the filters.'
-        : "Try a broader search, or turn on <strong>Show work in progress</strong> to see what's still being built.";
       results.innerHTML =
         '<div class="cat-empty">' +
-          '<div class="cat-empty-title">Nothing matches your filters.</div>' +
-          '<p class="cat-footnote" style="margin:10px 0 20px;font-size:14.5px;">' + hint + '</p>' +
-          '<jelly-button id="cat-clear" size="small" variant="graphite">Clear filters</jelly-button>' +
+          '<p>Nothing matches your filters. Try a broader search, or clear the filters.</p>' +
+          '<button id="cat-clear" type="button" class="btn">Clear filters</button>' +
         '</div>';
       var clr = document.getElementById('cat-clear');
       if (clr) clr.addEventListener('click', resetFilters);
     } else {
-      results.innerHTML =
-        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));gap:20px;">' +
-          list.map(cardHTML).join('') +
-        '</div>';
+      results.innerHTML = '<ul class="cat-cards">' + list.map(cardHTML).join('') + '</ul>';
     }
   }
 
@@ -751,9 +608,7 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
   }
 
   function readVal(e) {
-    if (e && e.target && e.target.value != null) return e.target.value;
-    if (e && e.detail && e.detail.value != null) return e.detail.value;
-    return '';
+    return (e && e.target && e.target.value) || '';
   }
 
   function init() {
@@ -767,7 +622,7 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
 
     render();
 
-    // Course chips (event delegation; jelly-button click bubbles to the container).
+    // Course chips, by event delegation on their container.
     document.getElementById('cat-chips').addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('[data-course]') : null;
       if (!btn) return;
@@ -777,7 +632,15 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
 
     var search = document.getElementById('cat-search');
     if (search) {
-      var onSearch = function (e) { state.query = readVal(e); renderResults(); };
+      // 'change' also fires when the field loses focus. Re-rendering then would
+      // replace the Clear filters button between the press and the release of
+      // a click on it, and the click would be lost.
+      var onSearch = function (e) {
+        var q = readVal(e);
+        if (q === state.query) return;
+        state.query = q;
+        renderResults();
+      };
       search.addEventListener('input', onSearch);
       search.addEventListener('change', onSearch);
     }
@@ -789,14 +652,6 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
     var sort = document.getElementById('cat-sort');
     if (sort) sort.addEventListener('change', function (e) { state.sort = readVal(e) || 'az'; renderResults(); });
 
-    var drafts = document.getElementById('cat-drafts');
-    if (drafts) drafts.addEventListener('change', function (e) {
-      var el = e && e.target;
-      var on = el && ('checked' in el ? el.checked : el.getAttribute('checked') != null);
-      state.showDrafts = !!on;
-      render();
-    });
-
     // Keyboard: "/" focuses search, Esc clears a non-empty query.
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
@@ -804,11 +659,7 @@ description: Guided labs, applets, and concept maps for undergraduate mathematic
       if (e.key === '/' && !typing) {
         e.preventDefault();
         var el = document.getElementById('cat-search');
-        if (el) {
-          if (el.focus) el.focus();
-          var inner = el.shadowRoot && el.shadowRoot.querySelector('input');
-          if (inner) inner.focus();
-        }
+        if (el) el.focus();
       }
       if (e.key === 'Escape' && state.query) {
         state.query = '';

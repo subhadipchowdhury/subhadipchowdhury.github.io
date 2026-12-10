@@ -82,10 +82,10 @@ html[data-theme="dark"] {
   outline-offset: 2px;
 }
 
+/* Not sticky since 2026-12-10: the bar is a way back to the catalogue and the
+   theme toggle, needed at the start and the end, and the map or plot gets the
+   room back while you work. */
 .shell-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   background-color: var(--color-surface);
   border-bottom: 1px solid var(--border-color);
 }
@@ -185,3 +185,7 @@ html[data-theme="dark"] {
 .shell-foot__body p:last-child { margin-bottom: 0; }
 
 .shell-foot__licence { margin: 1rem 0 0; }
+.shell-foot__licence a { color: inherit; text-decoration-color: currentColor; text-underline-offset: 2px; }
+
+/* Native sliders on these pages take the site's accent. */
+.shell-page input[type="range"] { accent-color: var(--accent); }
