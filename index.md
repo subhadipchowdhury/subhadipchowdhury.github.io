@@ -16,7 +16,7 @@ description: Assistant Instructional Professor at the University of Chicago. Tea
 <a class="home-hero__portrait" href="{{ '/assets/photos/' | relative_url }}"><img src="{{ '/assets/photos/me_368.jpg' | relative_url }}" width="368" height="368" alt="Subhadip Chowdhury"></a>
 <div class="home-hero__text">
 <h1>Subhadip Chowdhury</h1>
-<p class="home-hero__bio">I am an <a href="https://mathematics.uchicago.edu/people/profile/subhadip-chowdhury/">Assistant Instructional Professor</a> in the <a href="https://mathematics.uchicago.edu/">Department of Mathematics</a> at <a href="https://www.uchicago.edu/">The University of Chicago</a> and in the <a href="https://college.uchicago.edu/academics/neubauer-phoenix-stem-scholars-program">Neubauer Phoenix STEM Scholars program</a> in the <a href="https://college.uchicago.edu/student-services/college-dean-students">Dean of Students Office</a>.</p>
+<p class="home-hero__bio">I am an <a href="https://mathematics.uchicago.edu/people/profile/subhadip-chowdhury/">Assistant Instructional Professor</a> in the <a href="https://mathematics.uchicago.edu/">Department of Mathematics</a> at <a href="https://www.uchicago.edu/">The University of Chicago</a> and in the <a href="https://college.uchicago.edu/phoenix-stem">Neubauer Phoenix STEM Scholars program</a> in the <a href="https://college.uchicago.edu/student-services/college-dean-students">Academic Resource Center</a>.</p>
 <ul class="home-contact">
 <li><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>subhadip at uchicago dot edu</span></li>
 <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Eckhart 120B, 5734 S. University Ave, Chicago, IL - 60637</span></li>
