@@ -4,9 +4,9 @@
   abstract: >-
     In this paper, we give explicit formulae for fringe lengths of the Calegari-Walker Ziggurats – i.e. graphs of extremal rotation numbers associated to positive words in free groups. These formulae reveal (partial) integral projective self-similarity in ziggurat fringes, which are low-dimensional projections of characteristic polyhedra on the bounded cohomology of free groups. This explains phenomena observed experimentally by Gordenko and Calegari-Walker.
   links:
-    pdf: /assets/papers/selfsimilar.pdf
+    PDF: /assets/papers/selfsimilar.pdf
     arXiv: https://arxiv.org/abs/1503.04227
-    journal: https://doi.org/10.1017/etds.2015.75
+    Journal: https://doi.org/10.1017/etds.2015.75
     
 - title: A Topological proof that O<sub>2</sub> is 2-MCFL
   comment: Preprint
@@ -14,18 +14,18 @@
   abstract: >-
     In this paper, we give a new proof of Salvati's theorem that the group language O<sub>2</sub> is 2 multiple context free using homology theory. Unlike Salvati's proof, our arguments do not use any idea specific to two dimensions. This raises the possibility that the argument might generalize to O<sub>n</sub>.
   links:
-    pdf: /assets/papers/O2_is_a_2_mcfl.pdf
+    PDF: /assets/papers/O2_is_a_2_mcfl.pdf
     arXiv: https://arxiv.org/abs/1710.04597
     
 - title: Stable Commutator Length and Quasimorphisms
   comment: Topic proposal
   type: expository
   links:
-    pdf: /assets/papers/topic_proposal.pdf
+    PDF: /assets/papers/topic_proposal.pdf
     
 - title: Siegel Discs in Complex Dynamics
   comment: MATH 31400 (Spring 13), Analysis 3 Final project
   type: expository
   links:
-    pdf: /assets/papers/siegel_disks.pdf
+    PDF: /assets/papers/siegel_disks.pdf
 

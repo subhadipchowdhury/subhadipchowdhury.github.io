@@ -1668,8 +1668,9 @@ ul.link-list {
 
 }
 
-// The links under an entry: the Abstract button, and links such as pdf,
-// arXiv or column. Text in the sans and the accent, no box; the button
+// The links under an entry: the Abstract button, and links such as PDF,
+// arXiv or Column. Labels are sentence case, with acronyms and names as
+// written (PDF, arXiv). Text in the sans and the accent, no box; the button
 // carries a chevron that turns when its panel is open. A 2rem line keeps
 // each one a comfortable target.
 .abstract-toggle {

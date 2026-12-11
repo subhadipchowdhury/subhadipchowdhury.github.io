@@ -46,7 +46,7 @@ This is a list of senior IS (bachelor's thesis) by students I have advised.
 <li><span class="dated-rows__date">{{ project.Term }}</span><div class="dated-rows__body">
 <p>{% for student in project.Students %}{% include lastname.html name=student.Name %} {{ student.Class }} ({{ student.Major }}), {% endfor %}supervised jointly with {% include lastname.html name=project.Cosupervisor %}</p>
 <p class="dated-rows__meta">Client - {{ project.Client }}</p>
-<div class="research-link-row"><button class="abstract-toggle" type="button" data-target="{{ project.DescriptionId }}" aria-expanded="false">Project Description</button></div>
+<div class="research-link-row"><button class="abstract-toggle" type="button" data-target="{{ project.DescriptionId }}" aria-expanded="false">Project description</button></div>
 <div class="abstract-panel" id="{{ project.DescriptionId }}" hidden>
 <p><strong>Abstract.</strong> {{ project.Description }}</p>
 </div>
