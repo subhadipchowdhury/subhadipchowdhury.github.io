@@ -337,6 +337,19 @@ ol li {
 	}
 }
 
+// Below 900px the menu button sits beside the name, and the name may wrap
+// onto two lines. When a phone's text size is turned up (Firefox on Android
+// follows the system setting), a name held on one line pushes the button
+// past the right edge of the screen.
+@media all and (max-width: 900px) {
+	.site-title {
+		flex-shrink: 1;
+		min-width: 0;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+}
+
 body.is-scrolled {
 	.site-header {
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
