@@ -189,3 +189,19 @@ html[data-theme="dark"] {
 
 /* Native sliders on these pages take the site's accent. */
 .shell-page input[type="range"] { accent-color: var(--accent); }
+
+/* --------------------------------------------------------------------------
+ * Mathematics (KaTeX, loaded by head.html with math=true)
+ *
+ * KaTeX never breaks a formula, so a long display formula on a phone scrolls
+ * sideways inside its own box instead of widening the page. The padding keeps
+ * the tallest glyphs clear of the box's edge, which is what lets overflow-y be
+ * hidden without cutting anything off. Paper cannot scroll, so in print the
+ * formula is let out of its box again, as it was under MathJax.
+ * ----------------------------------------------------------------------- */
+
+.shell-page .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+@media print {
+  .shell-page .katex-display { overflow: visible; }
+}

@@ -846,7 +846,10 @@ html[data-theme="dark"] {
   gap: 1.1rem;
 }
 
+/* min-width: 0 on the grid items here, so a wide display formula scrolls inside its own
+   box (shell.css) rather than stretching the question past a phone's edge. */
 .lq-question {
+  min-width: 0;
   border: 1px solid var(--border-color);
   border-left: 3px solid var(--border-color);
   border-radius: 6px;
@@ -869,6 +872,7 @@ html[data-theme="dark"] {
 }
 
 .lq-option {
+  min-width: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.6rem;

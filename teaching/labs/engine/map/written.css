@@ -53,7 +53,7 @@ html[data-theme="dark"] .cm { --m2-ink: #e4e4e4; --m2-paper: #2b2b2b; --m2-speci
 #tip { position: fixed; z-index: 20; display: none; width: 40vw; padding: 0.55rem 0.7rem; font-size: 0.88rem; line-height: 1.45; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--cm-panel-border); border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; }
 #tip .m2-box__t { margin-bottom: 0.2rem; }
 #tip .katex-display { overflow: visible; }
-.cm .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; margin: 0.4rem 0; }
+.cm .katex-display { margin: 0.4rem 0; }   /* the sideways scroll is in shell.css */
 
 /* About and Export */
 .m2-dlg { position: fixed; inset: 0; z-index: 30; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); align-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.4); }
