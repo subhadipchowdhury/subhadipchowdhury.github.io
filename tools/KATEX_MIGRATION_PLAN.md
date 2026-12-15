@@ -16,7 +16,9 @@ Loaded on every page of the site, though only the labs have any mathematics.
   and quiz text written after load.
 - `teaching/labs/engine/lab/quiz.js`, line 24: the `typeset(node)` hook it is handed.
 - `teaching/labs/engine/map/map.js`, lines 40, 223 and 401: `typeset(target)`, and node boxes are
-  measured again after MathJax finishes, since typesetting changes their size.
+  measured again after MathJax finishes, since typesetting changes their size. No page has used
+  this engine since 2026-12-15; deleting it (with `_layouts/map.html` and `data/maps/`) takes it
+  out of this plan.
 - `teaching/labs/engine/applet/applet.js`, lines 96 to 110: `typeset(el)`, which waits for
   `MathJax.startup.promise` if MathJax has not arrived.
 - `_layouts/lab.html`, line 13: a comment that names MathJax.
@@ -30,8 +32,8 @@ Content with mathematics (count of opening delimiters, from a grep):
 
 | File | Delimiters |
 |---|---|
-| `teaching/labs/data/maps/series.json` | 102 |
-| `teaching/labs/data/maps/func-sequences.json` | 101 |
+| `teaching/labs/data/maps/series.json` (no page reads it) | 102 |
+| `teaching/labs/data/maps/func-sequences.json` (no page reads it) | 101 |
 | `teaching/labs/data/specs/newton.json` | 18 |
 | `teaching/labs/data/specs/adaptive-quadrature.json` | 12 |
 | `teaching/labs/data/specs/splines.json` | 10 |
@@ -45,9 +47,10 @@ Content with mathematics (count of opening delimiters, from a grep):
 `pedagogy/gradebook/mastery-gradebook.html` matches a dollar-sign grep only through regular
 expressions in its script, not mathematics.
 
-The MATH 21100 concept map pages (`teaching/labs/maps/interpolation-quadrature.html` and
-`nonlinear-ivp.html`, layout `map-written`) already use KaTeX 0.16.11 with auto-render, set `mathjax: false` so that
-`head.html` does not load MathJax for them, and mark their root `mathjax_ignore`.
+Every concept map page (layout `map-written`, engine `engine/map/written.js`) already uses KaTeX
+0.16.11 with auto-render, sets `mathjax: false` so that `head.html` does not load MathJax for it,
+and marks its root `mathjax_ignore`. That covers both MATH 21100 maps and, since 2026-12-15, both
+real analysis maps.
 
 ## Steps
 
@@ -71,5 +74,5 @@ The MATH 21100 concept map pages (`teaching/labs/maps/interpolation-quadrature.h
 5. Test: the suite in `tools/test/`, then every lab, map and applet page in light and dark mode,
    at desktop and phone widths, with particular attention to the map node sizes and to math
    inside buttons, chips and the reveal panels. Print one page of each kind.
-6. Then the MATH 21100 page can drop its own KaTeX tags and its `mathjax_ignore` class. Its
-   macros (`\P`, `\O`, `\R`, `\dint`, `\dx`, `\vec`, `\dvRdt` and others) stay local to it.
+6. Then `_layouts/map-written.html` can drop its own KaTeX tags and its `mathjax_ignore` class.
+   Each map's macros (`\P`, `\dint`, `\unifto` and others) stay in its page data.
