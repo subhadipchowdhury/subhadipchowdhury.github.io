@@ -1,72 +1,54 @@
-# Plan: replace MathJax with KaTeX across the site
+# KaTeX migration: done 2026-12-15
 
-Written 2026-12-02, when the MATH 21100 concept map page was added with KaTeX. Not started.
+Planned 2026-12-02, when the MATH 21100 concept map page was added with KaTeX; carried out
+2026-12-15, after the real analysis concept maps had moved onto the same written-map engine and the
+old matching engine (`map.js`, which re-measured its boxes after typesetting) had been deleted.
 `tools/` is excluded from the site, so this file is not served.
 
-## Where MathJax is used now
+## What changed
 
-Loaded on every page of the site, though only the labs have any mathematics.
+- `_includes/head.html` no longer loads MathJax on every page. It loads KaTeX 0.16.11 (CSS,
+  `katex.min.js`, `contrib/auto-render.min.js`, from jsdelivr with SRI hashes) and
+  `teaching/labs/engine/math.js` only when a layout includes it with `math=true`. The lab, applet
+  and concept map layouts do; `default.html` does not, so the home, research, CV, pedagogy and
+  mentoring pages load no mathematics at all. The `mathjax: false` front-matter switch is gone,
+  and the map builds stopped writing it.
+- `teaching/labs/engine/math.js` holds the one configuration: the delimiters MathJax had
+  (`$$ $$`, `\[ \]`, `$ $`, `\( \)`), the ignored tags (`script`, `noscript`, `style`,
+  `textarea`, `pre`, `code`, `option`) and `throwOnError: false`. It renders the whole page on
+  `DOMContentLoaded` and defines `window.typesetMath(el, macros)` for what the engines write later.
+  Deferred head scripts run before module scripts, so the function exists when an engine starts.
+- The callers kept their shape: `lab.js`'s `typeset(node)`, the `typeset` hook `quiz.js` is handed,
+  `applet.js`'s exported `typeset(el)` (still returns a promise) and `written.js`'s `typeset(el)`,
+  which passes the map's macros. `_layouts/map-written.html` lost its own KaTeX tags and its
+  `mathjax_ignore` classes.
+- `engine/shell.css` lets a display formula scroll sideways inside its own box
+  (`.shell-page .katex-display`), and lets it out again in print. `lab.css` gave `.lq-question` and
+  `.lq-option` `min-width: 0`, so the quiz grid no longer stretches to the widest formula.
+- `wave-fourier.html`: three `<option>` labels held LaTeX, which no typesetter can draw inside a
+  native select; they are plain text now ("Fundamental, sin x", "Struck at x = π/4 (impulse)").
+- `tools/test/dom-stub.mjs` stubs `window.typesetMath` instead of `window.MathJax`;
+  `tools/build_labs.py`'s docstring, the comment in `_layouts/lab.html` and `tools/demo/lab-demo.html`
+  were updated. `tools/demo/notation-mockup.html` still loads its own MathJax: it is a frozen record
+  of a 2026-08 notation decision, not served, and its point is MathJax's behaviour.
 
-- `_includes/head.html`, lines 25 to 35: the `window.MathJax` configuration (delimiters `$ $`,
-  `\( \)`, `$$ $$`, `\[ \]`; skips `script`, `noscript`, `style`, `textarea`, `pre`, `code`) and
-  `mathjax@3/es5/tex-mml-chtml.js` from jsdelivr, unpinned (`@3`). Every layout includes this
-  file, so the home page, research, CV, pedagogy and mentoring pages load MathJax with nothing
-  to typeset.
-- `teaching/labs/engine/lab/lab.js`, line 780: `MathJax.typesetPromise([node])` for the briefs
-  and quiz text written after load.
-- `teaching/labs/engine/lab/quiz.js`, line 24: the `typeset(node)` hook it is handed.
-- `teaching/labs/engine/applet/applet.js`, lines 96 to 110: `typeset(el)`, which waits for
-  `MathJax.startup.promise` if MathJax has not arrived.
-- `_layouts/lab.html`, line 13: a comment that names MathJax.
-- `tools/build_labs.py`, line 90: `render_markdown` lifts every math span out before markdown
-  and puts it back, so that MathJax sees it unchanged. The same is needed for KaTeX; only the
-  docstring names MathJax.
-- `tools/test/dom-stub.mjs`, lines 328 and 335: the test DOM stubs `window.MathJax` as null.
-- `tools/demo/lab-demo.html`, `notation-mockup.html`: design demos.
+## How it was checked
 
-Content with mathematics (count of opening delimiters, from a grep):
+- Every math span in `teaching/labs/data/specs/*.json` (829) through `katex.renderToString` with
+  `throwOnError: true`, in the macOS JavaScript shell: no failures. The commands are all standard
+  (`\tfrac`, `\operatorname`, `\langle`, `\Bigl`, `\mathcal`, ...).
+- All 13 pages (six labs with every gate solved through test mode, three applets, four maps)
+  assembled from their layouts into a scratch site, served locally and loaded in headless Edge at
+  1300px and 500px: no `.katex-error`, no LaTeX left unrendered outside code, no JavaScript errors,
+  no MathJax. The map harness (`tools/test/written/`) passes, the engine suites pass (265 tests),
+  and a lab and an applet were printed to PDF.
+- At 500px no lab is wider than it was under MathJax, and two are narrower (newton 629 to 530px,
+  runge 595 to 544px). What is still too wide is the pseudocode puzzle rows, which have nothing to do
+  with the maths; see "Open and deferred" in `HANDOFF.md`.
 
-| File | Delimiters |
-|---|---|
-| `teaching/labs/data/specs/newton.json` | 18 |
-| `teaching/labs/data/specs/adaptive-quadrature.json` | 12 |
-| `teaching/labs/data/specs/splines.json` | 10 |
-| `teaching/labs/data/specs/step-size.json` | 10 |
-| `teaching/labs/data/specs/least-squares.json` | 8 |
-| `teaching/labs/data/specs/runge.json` | 6 |
-| `teaching/labs/applets/de/wave-fourier.html` | 28 |
-| `teaching/labs/applets/de/wave-forced.html` | 15 |
-| `teaching/labs/applets/de/heat-forced-3d.html` | 9 |
+## Not done
 
-`pedagogy/gradebook/mastery-gradebook.html` matches a dollar-sign grep only through regular
-expressions in its script, not mathematics.
-
-Every concept map page (layout `map-written`, engine `engine/map/written.js`) already uses KaTeX
-0.16.11 with auto-render, sets `mathjax: false` so that `head.html` does not load MathJax for it,
-and marks its root `mathjax_ignore`. That covers both MATH 21100 maps and, since 2026-12-15, both
-real analysis maps.
-
-## Steps
-
-1. Check the content under KaTeX before changing any code. Collect every math span from the
-   files in the table (and from `tools/author` sources, if the data is regenerated from them),
-   render each with `katex.renderToString(..., {throwOnError: true})` in a scratch page opened in
-   headless Edge (Node is not installed on the office Mac), and list the failures. Expect few:
-   KaTeX lacks some MathJax extensions (`\require`, `\bbox`, some `\begin{...}` environments) and
-   is stricter about `\text` with math inside. Fix the sources, or define macros.
-2. `head.html`: replace the MathJax block with KaTeX's CSS, `katex.min.js` and
-   `contrib/auto-render.min.js`, pinned to one version with integrity hashes, and the same four
-   delimiters and ignored tags. Load it only where a page asks for it (front matter `math: true`,
-   set by the lab, map and applet layouts), so that pages without mathematics load nothing.
-   Remove the `mathjax: false` switch once nothing loads MathJax.
-3. One shared `typeset(el)` in the engine (for example `engine/typeset.js`) that calls
-   `renderMathInElement(el, options)` and returns a resolved promise, so the callers in `lab.js`,
-   `quiz.js` and `applet.js` keep their shape. (The matching map engine, `map.js`, which measured
-   its boxes after typesetting, was deleted on 2026-12-15.)
-4. Update `tools/test/dom-stub.mjs` (stub `renderMathInElement`), the `build_labs.py` docstring,
-   the comment in `_layouts/lab.html` and, if they are kept, the two demos.
-5. Test: the suite in `tools/test/`, then every lab and applet page in light and dark mode,
-   at desktop and phone widths, with particular attention to math inside buttons, chips and the
-   reveal panels. Print one page of each kind.
-6. Then `_layouts/map-written.html` can drop its own KaTeX tags and its `mathjax_ignore` class.
-   Each map's macros (`\P`, `\dint`, `\unifto` and others) stay in its page data.
+- KaTeX is fetched from jsdelivr, as MathJax was. Vendoring it under `teaching/labs/vendor/` would
+  take the CSS, two scripts and the font files.
+- `wave-fourier`'s governing equation is wider than a printed page, inside a box that scrolls
+  (`.ap-eqn { overflow-x: auto }`), so print cuts it off. That was true under MathJax too.

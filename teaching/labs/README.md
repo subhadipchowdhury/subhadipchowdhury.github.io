@@ -27,6 +27,8 @@ that knows the name; a lab card carries an id, not a filename.
 
     engine/
       shell.css           the standalone page shell all three kinds load first
+      math.js             KaTeX's configuration and window.typesetMath, loaded by
+                          _includes/head.html on every lab, applet and map page
       lab/                interp, verify, puzzle, quiz, feedback, lab.js, lab.css
       map/                written.js, written.css, and map.css for the shared .cm- classes
       applet/             applet.js, applet.css
