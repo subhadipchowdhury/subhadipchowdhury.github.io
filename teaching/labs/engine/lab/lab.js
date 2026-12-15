@@ -776,10 +776,9 @@ class LabController {
     if (this.restartBox) this.restartBox.hidden = !!left;
   }
 
+  // KaTeX, through engine/math.js; without it the LaTeX source stays visible.
   typeset(node) {
-    if (window.MathJax?.typesetPromise) {
-      window.MathJax.typesetPromise([node]).catch(() => { /* leave the source visible */ });
-    }
+    window.typesetMath?.(node);
   }
 }
 

@@ -325,14 +325,14 @@ export function installDom({ store = new Map() } = {}) {
   };
   g.window = {
     matchMedia: () => ({ matches: false, addEventListener() {} }),
-    MathJax: null,
+    typesetMath: undefined,   // engine/math.js is not loaded; typesetting is a no-op
     getComputedStyle: () => ({ getPropertyValue: () => '', fontSize: '16px' }),
     addEventListener() {},
     removeEventListener() {},
     devicePixelRatio: 1,
   };
-  // map.js relays out when a node box changes size, which is how it copes with
-  // MathJax finishing after the first draw. Nothing resizes here.
+  // An engine may watch a box for size changes, as map.js did until 2026-12-15
+  // while typesetting finished. Nothing resizes here.
   previous.ResizeObserver = g.ResizeObserver;
   g.ResizeObserver = class {
     observe() {}

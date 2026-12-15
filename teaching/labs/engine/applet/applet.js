@@ -93,18 +93,12 @@ export function onResize(fn) {
 /**
  * Typeset LaTeX that was written into an element after page load.
  *
- * MathJax is loaded with `defer` from head.html, so an applet that renders a
- * formula during startup can run before MathJax exists. Nothing here waits for
- * it: the raw LaTeX stays visible until it arrives, and this is a no-op if it
- * never does.
+ * KaTeX and engine/math.js load with `defer` from head.html, ahead of every
+ * module script, so window.typesetMath exists by the time an applet runs. If
+ * KaTeX never arrives, this is a no-op and the raw LaTeX stays visible. KaTeX
+ * renders synchronously; the promise is kept so callers need not change.
  */
 export function typeset(el) {
-  const mj = window.MathJax;
-  if (mj && mj.typesetPromise) {
-    return mj.typesetPromise([el]).catch(() => {});
-  }
-  if (mj && mj.startup && mj.startup.promise) {
-    return mj.startup.promise.then(() => mj.typesetPromise([el])).catch(() => {});
-  }
+  window.typesetMath?.(el);
   return Promise.resolve();
 }

@@ -10,7 +10,7 @@ layout: compress
   the notation the puzzles are written in, and the licence and AI disclosure.
 
   head.html is still included, and has to be: it carries the pre-paint theme
-  script, MathJax for the LaTeX in the briefs, the fonts, and the site
+  script, KaTeX for the LaTeX in the briefs (math=true), the fonts, and the site
   stylesheet that defines the --color-*, --accent and --border-color tokens
   shell.css and lab.css build their --shell-* and --lab-* layers on.
   navigation.js is loaded from there too and early-returns when it finds no nav,
@@ -23,7 +23,7 @@ layout: compress
 
 <!DOCTYPE html>
 <html lang="en">
-  {% include head.html %}
+  {% include head.html math=true %}
   <body class="shell-page">
     <a class="shell-skip" href="#lab-root">Skip to the lab</a>
 

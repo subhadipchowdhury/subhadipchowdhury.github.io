@@ -15,14 +15,12 @@ layout: compress
   map's data as JSON in <script type="application/json" id="cm-data">, inside one
   raw block. The markup around it is here.
 
-  Mathematics is rendered by KaTeX here, not MathJax: the page sets
-  mathjax: false, which head.html honours, and .cm carries mathjax_ignore in case
-  MathJax is ever loaded anyway. See tools/KATEX_MIGRATION_PLAN.md.
+  Mathematics is KaTeX, loaded by head.html (math=true) like every lab and applet
+  page; written.js typesets what it writes with the map's own macros.
 
   Front matter a page supplies:
     title           shown in <title> and as the h1
     robots          false, as on every lab, applet and map
-    mathjax         false
     compress_html   false, so the SVG and the JSON reach the browser untouched
     ai_use          the paragraph under "Using AI on these maps" in the footer
     hands_in        true if students hand their answers in
@@ -39,16 +37,13 @@ layout: compress
 
 <!DOCTYPE html>
 <html lang="en">
-  {% include head.html %}
+  {% include head.html math=true %}
   <body class="shell-page">
     <a class="shell-skip" href="#cm-root">Skip to the map</a>
 
     <link rel="stylesheet" href="{{ '/teaching/labs/engine/shell.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/teaching/labs/engine/map/map.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/teaching/labs/engine/map/written.css' | relative_url }}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
     <script defer src="{{ '/teaching/labs/engine/map/written.js' | relative_url }}"></script>
 
     <header class="shell-bar">
@@ -62,7 +57,7 @@ layout: compress
     </header>
 
     <main class="main-wrapper">
-      <div class="cm mathjax_ignore" id="cm-root">
+      <div class="cm" id="cm-root">
         <noscript>
           <p class="cm-noscript">The map is drawn and your answers saved in your browser, so this page needs JavaScript. Turn it on for this page and reload. The printed worksheet has the same map on paper.</p>
         </noscript>
@@ -121,7 +116,7 @@ layout: compress
             <p class="m2-muted">When you click PDF, the print dialog of your browser opens, and you can save the answers as a PDF there.</p>
           </div>
         </div>
-        <div id="printForm" class="mathjax_ignore"></div>
+        <div id="printForm"></div>
         <div class="m2-stash" id="stash"></div>
       </div>
     </main>

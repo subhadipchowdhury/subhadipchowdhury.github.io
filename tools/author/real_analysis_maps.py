@@ -226,7 +226,7 @@ def main():
         front = {
             "layout": "map-written", "title": title,
             "description": f"{name[0].upper() + name[1:]} from Math 163 Practice Worksheet 3, with room to write what each arrow means.",
-            "robots": False, "mathjax": False, "compress_html": False, "ai_use": AI_USE, "hands_in": False, "hints": False,
+            "robots": False, "compress_html": False, "ai_use": AI_USE, "hands_in": False, "hints": False,
             "lead": f'Here\'s {name} from Practice Worksheet 3, and {other_name} is on <a href="{other_href}">its own page</a>.',
             "worksheet": "/teaching/labs/worksheets/real-analysis.pdf", "practice_label": "Practice explaining",
             "other_name": other_name, "other_href": other_href,

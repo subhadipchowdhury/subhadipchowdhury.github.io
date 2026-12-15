@@ -51,7 +51,7 @@ toggle = (REPO / "_includes/theme_toggle.html").read_text(encoding="utf-8")
 
 def liquid(s):
     s = re.sub(r"{% comment %}.*?{% endcomment %}", "", s, flags=re.S)
-    s = re.sub(r"{% unless page.mathjax == false %}.*?{% endunless %}", "" if page.get("mathjax") is False else r"\g<0>", s, flags=re.S)
+    s = re.sub(r"{% if include.math %}(.*?){% endif %}", r"\1", s, flags=re.S)   # the map layout includes head.html with math=true
     s = re.sub(r"{% if page.robots == false %}(.*?){% endif %}", r"\1" if page.get("robots") is False else "", s, flags=re.S)
     s = re.sub(r"{% if page.title != ['\"]Home['\"] %}(.*?){% endif %}", r"\1", s, flags=re.S)
     s = re.sub(r"{% if page\.(\w+) %}(.*?){% endif %}", lambda m: m.group(2) if page.get(m.group(1)) else "", s, flags=re.S)
@@ -67,7 +67,7 @@ def liquid(s):
     return s
 
 
-out = liquid(layout).replace("{% include head.html %}", liquid(head))
+out = liquid(layout).replace("{% include head.html math=true %}", liquid(head))
 out = out.replace('{% include theme_toggle.html variant="bar" %}', liquid(toggle))
 out = out.replace("{{ content }}", content)
 out = out.replace("<head>", "<head><script>try{if(/(^|[#&])light/.test(location.hash))localStorage.setItem('theme','light');"

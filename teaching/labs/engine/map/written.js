@@ -48,11 +48,7 @@ const answerOf = (m, a) => (saved.answers[key(m, a)] || "");
 const finalKey = m => m.key + ":final";
 const finalOf = m => (saved.answers[finalKey(m)] || "");
 
-function typeset(el) {
-  if (window.renderMathInElement) {
-    renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], macros: MACROS, throwOnError: false });
-  }
-}
+function typeset(el) { if (window.typesetMath) window.typesetMath(el, MACROS); }   // engine/math.js
 // Box titles, box meanings, hints and the final questions are typeset once into hidden templates and copied from there.
 function stashHTML(id) { const el = document.getElementById(id); return el ? el.innerHTML : ""; }
 function buildStash() {

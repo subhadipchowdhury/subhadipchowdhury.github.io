@@ -87,7 +87,7 @@ MATH_PATTERNS = [
 def render_markdown(text):
     """Markdown to HTML with the maths left exactly as written.
 
-    MathJax runs on the page, so the maths has to survive untouched. Left alone,
+    KaTeX renders it on the page, so the maths has to survive untouched. Left alone,
     a markdown renderer reads the underscores in f[x_i, ..., x_{i+j}] as
     emphasis, so every math span is lifted out first and put back after.
     """

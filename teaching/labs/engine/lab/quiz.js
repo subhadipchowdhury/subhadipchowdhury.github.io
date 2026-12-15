@@ -21,7 +21,7 @@ export class QuizView {
    *   onSubmit(submission)   the Check button
    *   onChange(state)        any pick, for persistence
    *   onReset()
-   *   typeset(node)          hand a freshly built node to MathJax
+   *   typeset(node)          hand a freshly built node to KaTeX
    *   state                  restored { picks, attempts }
    */
   constructor(root, gate, opts = {}) {
