@@ -4,37 +4,52 @@ layout: compress
 
 {% comment %}
   A written concept map: the arrows are drawn and numbered, and a student writes
-  what each one means. Same shape as map.html (no site header, navigation or site
-  footer; the bar and the footer out of engine/shell.css), and it loads map.css for
-  the shared classes (.cm, .cm-intro, .cm-paper, .cm-btn, .cm-frame, .cm-board,
-  .cm-panel) and the --cm-* colours. It does not use engine/map/map.js.
+  what each one means. Every concept map page uses this layout, and all of them
+  look and work the same way. Same shell as the other lab pages (no site header,
+  navigation or site footer; the bar and the footer out of engine/shell.css). It
+  loads map.css for the shared .cm-* classes and the --cm-* colours, and
+  engine/map/written.css and written.js for everything else.
 
-  The page file carries everything inside .cm: its own styles, the map drawings
-  and the script. It is generated outside this repo (see HANDOFF.md, "Written
-  concept maps"), so edit the generator, not the page.
+  The page file is generated, so edit its generator, not the page (see HANDOFF.md,
+  "Written concept maps"). Its content is the map drawing as inline SVG and the
+  map's data as JSON in <script type="application/json" id="cm-data">, inside one
+  raw block. The markup around it is here.
 
   Mathematics is rendered by KaTeX here, not MathJax: the page sets
   mathjax: false, which head.html honours, and .cm carries mathjax_ignore in case
   MathJax is ever loaded anyway. See tools/KATEX_MIGRATION_PLAN.md.
 
   Front matter a page supplies:
-    title    shown in <title>; the page writes its own h1
-    robots   false, as on every lab, applet and map
-    mathjax  false
-    ai_use   the paragraph under "Using AI on these maps" in the footer
+    title           shown in <title> and as the h1
+    robots          false, as on every lab, applet and map
+    mathjax         false
+    compress_html   false, so the SVG and the JSON reach the browser untouched
+    ai_use          the paragraph under "Using AI on these maps" in the footer
+    hands_in        true if students hand their answers in
+    hints           true if an arrow has a hint once its answer is saved
+    lead            HTML, the first sentence of the intro, naming the map and
+                    linking to the other map of the worksheet
+    after_save      optional, a sentence for the intro about what saving unlocks
+    hand_in         optional, a sentence for the callout about handing answers in
+    worksheet       path of the worksheet PDF
+    practice_label  caption of the practice button
+    other_name      the other map, as the export dialog names it
+    other_href      path of the other map's page
 {% endcomment %}
 
 <!DOCTYPE html>
 <html lang="en">
   {% include head.html %}
   <body class="shell-page">
-    <a class="shell-skip" href="#cm-root">Skip to the maps</a>
+    <a class="shell-skip" href="#cm-root">Skip to the map</a>
 
     <link rel="stylesheet" href="{{ '/teaching/labs/engine/shell.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/teaching/labs/engine/map/map.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/teaching/labs/engine/map/written.css' | relative_url }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    <script defer src="{{ '/teaching/labs/engine/map/written.js' | relative_url }}"></script>
 
     <header class="shell-bar">
       <div class="shell-bar__inner">
@@ -49,17 +64,72 @@ layout: compress
     <main class="main-wrapper">
       <div class="cm mathjax_ignore" id="cm-root">
         <noscript>
-          <p class="cm-noscript">The maps are drawn and your answers saved in your browser, so this page needs JavaScript. Turn it on for this page and reload. The printed worksheet has the same maps on paper.</p>
+          <p class="cm-noscript">The map is drawn and your answers saved in your browser, so this page needs JavaScript. Turn it on for this page and reload. The printed worksheet has the same map on paper.</p>
         </noscript>
 
-        {{ content }}
+        <h1>{{ page.title }}</h1>
+        <p class="cm-intro">{{ page.lead }} Hover over a box, or tap it, to see what it means. Click an arrow or its number to write what the arrow means.{% if page.after_save %} {{ page.after_save }}{% endif %}</p>
+
+        <div class="cm-paper">
+          <p class="cm-paper__lede">Your answers are saved in this browser only, so another browser or device won't have them. Click <b>Save progress</b> to download a file of your answers to both maps, and <b>Load progress</b> on either map's page to read that file back in, in this browser or another one. Click <b>Export answers</b> to make a Word document or a PDF of the answers you have saved on this map, numbered by arrow, for you to print.{% if page.hand_in %} {{ page.hand_in }}{% endif %}</p>
+          <div class="m2-paperbtns">
+            <a class="cm-btn cm-btn--primary" href="{{ page.worksheet | relative_url }}">The worksheet (PDF)</a>
+            <button type="button" class="cm-btn" id="saveProgress">Save progress</button>
+            <button type="button" class="cm-btn" id="loadProgress">Load progress</button>
+            <input type="file" id="progressFile" accept=".json,application/json" hidden>
+          </div>
+          <p class="m2-muted m2-progressnote" id="progressNote" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="cm-status" id="m2-status">
+          <span class="cm-count" id="m2-count"></span>
+          <div class="m2-actions">
+            <button type="button" class="cm-btn" id="practiceBtn">{{ page.practice_label }}</button>
+            <button type="button" class="cm-btn" id="exportBtn">Export answers</button>
+            <button type="button" class="cm-btn" id="aboutBtn">About this page</button>
+          </div>
+        </div>
+
+        <div class="cm-panel m2-practice" id="practiceBar" aria-live="polite" hidden></div>
+
+        <div class="cm-frame m2-frame" id="m2-frame">
+{{ content }}
+        </div>
+
+        <div class="cm-board">
+          <div class="cm-board__col"><div class="cm-panel" id="panel" aria-live="polite"></div></div>
+          <div class="cm-board__col" id="side"></div>
+        </div>
+
+        <div id="tip"></div>
+        <div id="about" class="m2-dlg" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+          <div class="m2-dlg__card">
+            <h2 class="m2-dlg__title" id="aboutTitle">About this page</h2>
+            <p>Click <b>{{ page.practice_label }}</b> to get a random arrow on this map, with the rest of the map dimmed and a 60-second timer running. Explain the arrow aloud, then reveal {% if page.hints %}the hint, {% endif %}the two boxes and the answer you saved.</p>
+            <div id="aboutInstr"></div>
+            <div class="m2-row"><button type="button" class="cm-btn" id="aboutClose">Close</button></div>
+          </div>
+        </div>
+        <div id="exportDlg" class="m2-dlg" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+          <div class="m2-dlg__card">
+            <h2 class="m2-dlg__title" id="exportTitle">Export answers</h2>
+            <p>The file has every arrow and the final question of this map, each with your answer. You export {{ page.other_name }} from <a href="{{ page.other_href | relative_url }}">its own page</a>.</p>
+            <div class="m2-warn" id="missingNote" hidden></div>
+            <p class="m2-warn" id="unsavedNote" hidden></p>
+            <label>Your name<input type="text" id="nameInput" autocomplete="name"></label>
+            <div class="m2-row"><button type="button" class="cm-btn cm-btn--primary" id="exportDocx">Word document</button><button type="button" class="cm-btn cm-btn--primary" id="exportPdf">PDF</button><button type="button" class="cm-btn" id="exportClose">Close</button></div>
+            <p class="m2-muted">When you click PDF, the print dialog of your browser opens, and you can save the answers as a PDF there.</p>
+          </div>
+        </div>
+        <div id="printForm" class="mathjax_ignore"></div>
+        <div class="m2-stash" id="stash"></div>
       </div>
     </main>
 
     <footer class="shell-foot">
       <div class="shell-foot__inner">
         <p class="shell-foot__lede">I built these maps with AI assistance and checked
-        most of the mathematics myself. I've probably missed some mistakes, and they're my responsibility. I don't see what you write here, and neither does anyone else, until you hand it in.</p>
+        most of the mathematics myself. I've probably missed some mistakes, and they're my responsibility. I don't see what you write here, and neither does anyone else{% if page.hands_in %}, until you hand it in{% endif %}.</p>
 
         <details class="shell-foot__more">
           <summary>About these maps</summary>
