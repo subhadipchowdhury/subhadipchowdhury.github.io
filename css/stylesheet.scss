@@ -1627,6 +1627,12 @@ ul.link-list {
 	transform: translateX(3px);
 }
 
+// A card that leaves the site has ↗, and its arrow moves the way it points.
+.page-card--external:hover .page-card__arrow,
+.page-card--external .page-card__link:focus-visible .page-card__arrow {
+	transform: translate(2px, -2px);
+}
+
 .page-card:hover .page-card__link {
 	color: var(--accent-hover);
 }

@@ -3,7 +3,10 @@ layout: rail
 title: Teaching
 navigation_weight: 2
 rail_depth: 3
-lede: "Courses I have taught, with syllabi where I have them. Fuller course material is in a [shared folder](https://uchicagoedu-my.sharepoint.com/:f:/r/personal/subhadip_uchicago_edu/Documents/Courses/Shared%20Content?d=w9dc0a7358dcd472ab568571bf1fb721f&csf=1&web=1&e=0Xlm2A). Access is by request."
+cards:
+  - title: Course Material
+    url: "https://uchicagoedu-my.sharepoint.com/:f:/r/personal/subhadip_uchicago_edu/Documents/Courses/Shared%20Content?d=w9dc0a7358dcd472ab568571bf1fb721f&csf=1&web=1&e=0Xlm2A"
+    blurb: My course material is in a shared folder. You’ll need to request access to open it.
 description: Courses taught, syllabi, evaluations, and selected teaching resources.
 ---
 

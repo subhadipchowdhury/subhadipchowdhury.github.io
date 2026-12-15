@@ -4,6 +4,10 @@
   as a link with an arrow after it, and its blurb (front matter), falling
   back to its description. Styled under PAGE CARDS in css/stylesheet.scss.
 
+  A section page can add cards of its own after those, for places that are
+  not pages on this site, with cards: in its front matter (title, url,
+  blurb). A card whose url leaves the site gets ↗ for its arrow, not →.
+
   markdown="0" keeps kramdown (parse_block_html in _config.yml) from reading
   the cards as Markdown. The page-cards--N class tells the stylesheet how
   many cards there are, so it can pick the number of tracks.
@@ -11,10 +15,16 @@
   {% include page_cards.html parent=page.title %}
 {% endcomment %}
 {%- assign cards = site.html_pages | where: "parentnav", include.parent | sort: "subnav_weight" -%}
+{%- if page.cards -%}{%- assign cards = cards | concat: page.cards -%}{%- endif -%}
 <ul class="page-cards page-cards--{{ cards.size }}" markdown="0">
 {%- for card in cards %}
+{%- if card.url contains "://" %}
+<li class="page-card page-card--external">
+<a class="page-card__link" href="{{ card.url | escape }}">{{ card.title }}&nbsp;<span class="page-card__arrow" aria-hidden="true">↗</span></a>
+{%- else %}
 <li class="page-card">
 <a class="page-card__link" href="{{ card.url | relative_url }}">{{ card.title }}&nbsp;<span class="page-card__arrow" aria-hidden="true">→</span></a>
+{%- endif %}
 <p class="page-card__blurb">{{ card.blurb | default: card.description }}</p>
 </li>
 {%- endfor %}
