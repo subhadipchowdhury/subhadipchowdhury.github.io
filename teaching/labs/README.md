@@ -9,7 +9,7 @@ rather than rendering it as a page.
 | Lab | Rebuild the algorithm from scrambled pseudocode, answer a few questions about what it means, then the notebook opens. | `guided/lab<N>-<name>.html` |
 | Applet | One page to play with. Nothing to hand in, nothing gated. | `applets/<course>/<name>.html` |
 | Concept map | A chapter's theorems as boxes with no arrows. Put each arrow back by naming it and saying which two boxes it runs between. | `maps/<name>.html` |
-| Written concept map | The arrows are drawn and numbered; write what each one means. Layout `map-written`, no engine. The one page, `maps/numerical-analysis.html`, is generated outside the repo (see `HANDOFF.md`). | `maps/<name>.html` |
+| Written concept map | The arrows are drawn and numbered; write what each one means. Layout `map-written`, no engine. The two pages, `maps/interpolation-quadrature.html` and `maps/nonlinear-ivp.html` (one per map of the MATH 21100 worksheet), are generated outside the repo (see `HANDOFF.md`). `maps/numerical-analysis.html`, where both maps used to be, is a hand-written page linking to them. | `maps/<name>.html` |
 
 A page file is front matter only, or front matter plus its own markup for an
 applet. Everything else is either engine code or generated data.

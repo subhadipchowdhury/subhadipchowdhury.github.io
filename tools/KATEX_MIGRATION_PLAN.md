@@ -45,9 +45,9 @@ Content with mathematics (count of opening delimiters, from a grep):
 `pedagogy/gradebook/mastery-gradebook.html` matches a dollar-sign grep only through regular
 expressions in its script, not mathematics.
 
-The MATH 21100 concept map page (`teaching/labs/maps/numerical-analysis.html`, layout
-`map-written`) already uses KaTeX 0.16.11 with auto-render, sets `mathjax: false` so that
-`head.html` does not load MathJax for it, and marks its root `mathjax_ignore`.
+The MATH 21100 concept map pages (`teaching/labs/maps/interpolation-quadrature.html` and
+`nonlinear-ivp.html`, layout `map-written`) already use KaTeX 0.16.11 with auto-render, set `mathjax: false` so that
+`head.html` does not load MathJax for them, and mark their root `mathjax_ignore`.
 
 ## Steps
 
