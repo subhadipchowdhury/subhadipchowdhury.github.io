@@ -138,7 +138,7 @@ the lab and map pages, where it is tied to the work in front of the student.
 Dip's call, 2026-12-10.
 
 Part 2 is one paragraph, worded identically in five places: `_layouts/lab.html`,
-`_layouts/map.html`, `_layouts/applet.html`, `teaching/labs/index.html` and
+`_layouts/map-written.html`, `_layouts/applet.html`, `teaching/labs/index.html` and
 `tools/demo/lab-demo.html`, the last of which stands in for the layout locally.
 It opens by naming the Leiden Declaration rather than citing it at the end, lists
 everything the model helped build (engine, concept maps, applets, pipeline, first

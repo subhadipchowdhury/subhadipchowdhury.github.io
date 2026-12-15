@@ -13,8 +13,9 @@ Needs pymupdf (the system python3 has it; ~/.venvs/labs does not). The build sto
 does not join the two boxes the tikz names, if its colour or dash pattern is not the style the tikz
 gives it, or if the counts of boxes, arrows, number circles or arrowheads disagree.
 
-These pages replaced the matching exercise (layout map, engine/map/map.js, data/maps/*.json) on
-2026-12-15, at Dip's request that every concept map page look and work like the MATH 21100 ones.
+These pages replaced the matching exercise (layout map, engine/map/map.js, data/maps/*.json, all
+deleted since) on 2026-12-15, at Dip's request that every concept map page look and work like the
+MATH 21100 ones.
 There are no hints yet; he will add them later.
 """
 

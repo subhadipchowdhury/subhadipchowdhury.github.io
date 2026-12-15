@@ -15,10 +15,6 @@ Loaded on every page of the site, though only the labs have any mathematics.
 - `teaching/labs/engine/lab/lab.js`, line 780: `MathJax.typesetPromise([node])` for the briefs
   and quiz text written after load.
 - `teaching/labs/engine/lab/quiz.js`, line 24: the `typeset(node)` hook it is handed.
-- `teaching/labs/engine/map/map.js`, lines 40, 223 and 401: `typeset(target)`, and node boxes are
-  measured again after MathJax finishes, since typesetting changes their size. No page has used
-  this engine since 2026-12-15; deleting it (with `_layouts/map.html` and `data/maps/`) takes it
-  out of this plan.
 - `teaching/labs/engine/applet/applet.js`, lines 96 to 110: `typeset(el)`, which waits for
   `MathJax.startup.promise` if MathJax has not arrived.
 - `_layouts/lab.html`, line 13: a comment that names MathJax.
@@ -26,14 +22,12 @@ Loaded on every page of the site, though only the labs have any mathematics.
   and puts it back, so that MathJax sees it unchanged. The same is needed for KaTeX; only the
   docstring names MathJax.
 - `tools/test/dom-stub.mjs`, lines 328 and 335: the test DOM stubs `window.MathJax` as null.
-- `tools/demo/lab-demo.html`, `map-demo.html`, `notation-mockup.html`: design demos.
+- `tools/demo/lab-demo.html`, `notation-mockup.html`: design demos.
 
 Content with mathematics (count of opening delimiters, from a grep):
 
 | File | Delimiters |
 |---|---|
-| `teaching/labs/data/maps/series.json` (no page reads it) | 102 |
-| `teaching/labs/data/maps/func-sequences.json` (no page reads it) | 101 |
 | `teaching/labs/data/specs/newton.json` | 18 |
 | `teaching/labs/data/specs/adaptive-quadrature.json` | 12 |
 | `teaching/labs/data/specs/splines.json` | 10 |
@@ -67,12 +61,12 @@ real analysis maps.
    Remove the `mathjax: false` switch once nothing loads MathJax.
 3. One shared `typeset(el)` in the engine (for example `engine/typeset.js`) that calls
    `renderMathInElement(el, options)` and returns a resolved promise, so the callers in `lab.js`,
-   `quiz.js`, `map.js` and `applet.js` keep their shape. KaTeX renders synchronously, but its
-   fonts arrive later: `map.js` should measure node boxes again after `document.fonts.ready`.
+   `quiz.js` and `applet.js` keep their shape. (The matching map engine, `map.js`, which measured
+   its boxes after typesetting, was deleted on 2026-12-15.)
 4. Update `tools/test/dom-stub.mjs` (stub `renderMathInElement`), the `build_labs.py` docstring,
-   the comment in `_layouts/lab.html` and, if they are kept, the three demos.
-5. Test: the suite in `tools/test/`, then every lab, map and applet page in light and dark mode,
-   at desktop and phone widths, with particular attention to the map node sizes and to math
-   inside buttons, chips and the reveal panels. Print one page of each kind.
+   the comment in `_layouts/lab.html` and, if they are kept, the two demos.
+5. Test: the suite in `tools/test/`, then every lab and applet page in light and dark mode,
+   at desktop and phone widths, with particular attention to math inside buttons, chips and the
+   reveal panels. Print one page of each kind.
 6. Then `_layouts/map-written.html` can drop its own KaTeX tags and its `mathjax_ignore` class.
    Each map's macros (`\P`, `\dint`, `\unifto` and others) stay in its page data.
