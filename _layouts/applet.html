@@ -3,24 +3,19 @@ layout: compress
 ---
 
 {% comment %}
-  An applet page. Same shape as lab.html and for the same reason: an applet is a
-  working surface rather than a page of the site, so it drops the site header,
-  the navigation and the site footer, and replaces them with a way back to the
-  catalogue, a theme control, and the licence and AI disclosure.
+  An applet page. An applet is a working surface rather than a page of the site,
+  so it drops the site header, the navigation and the site footer, and replaces
+  them with a way back to the catalogue, a theme control, and the licence and AI
+  disclosure.
 
   It reuses the chrome out of engine/shell.css (.shell-skip, .shell-bar,
-  .shell-foot, .theme-toggle--bar) instead of restyling it here, so the bar and
-  the footer cannot drift between a lab and an applet and the 1076px content row
-  documented in HANDOFF.md holds on both. engine/applet/applet.css adds the
-  --ap-* layer on top.
-
-  What differs from a lab: no notation key (an applet has no pseudocode), no
-  spec fetch, and the disclosure footer speaks about an applet rather than a
-  puzzle. The page body is the applet itself, written in the page file.
+  .shell-foot, .theme-toggle--bar), as the concept maps do, instead of restyling
+  it here. engine/applet/applet.css adds the --ap-* layer on top. The page body is
+  the applet itself, written in the page file.
 
   Front matter a page supplies:
     title    shown in <title> and as the h1 the page writes itself
-    robots   false on every applet, as on every lab
+    robots   false on every applet
     scripts  optional list of classic script paths, for a vendored library. They
              are emitted before the page content, and a page's own <script
              type="module"> is deferred by definition, so the library is always

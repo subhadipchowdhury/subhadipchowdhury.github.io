@@ -11,8 +11,7 @@ description: "Personal academic website of Subhadip Chowdhury: teaching, pedagog
 # design notes; it belongs in the repo and none of it should be served.
 #
 # teaching/labs/notebooks/ is excluded too. Colab opens a notebook from its
-# GitHub blob URL, never from this site, and a lab is the way into its notebook,
-# so serving the .ipynb files would only publish a route around the puzzles.
+# GitHub blob URL, never from this site, and no page links one.
 #
 # assets/talks/ holds the slides and handouts for the talks on the Pedagogy and
 # Mentoring pages. Neither page links them, so they stay in the repo but are not
