@@ -19,7 +19,7 @@ description: Assistant Instructional Professor at the University of Chicago. Tea
 <p class="home-hero__bio">I am an <a href="https://mathematics.uchicago.edu/people/profile/subhadip-chowdhury/">Assistant Instructional Professor</a> in the <a href="https://mathematics.uchicago.edu/">Department of Mathematics</a> at <a href="https://www.uchicago.edu/">The University of Chicago</a> and in the <a href="https://college.uchicago.edu/phoenix-stem">Phoenix STEM Program</a> in the <a href="https://college.uchicago.edu/student-services/college-dean-students">Academic Resource Center</a>.</p>
 <ul class="home-contact">
 <li><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>subhadip at uchicago dot edu</span></li>
-<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Eckhart 120B, 5734 S. University Ave, Chicago, IL - 60637</span></li>
+<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Eckhart 120B, 5734 S. University Ave, Chicago, IL 60637</span></li>
 <li><i class="fa-solid fa-file-lines" aria-hidden="true"></i><a href="{{ '/assets/CV/' | relative_url }}">Curriculum Vitae</a></li>
 </ul>
 </div>
@@ -29,18 +29,20 @@ description: Assistant Instructional Professor at the University of Chicago. Tea
 <h2 id="teaching-and-pedagogy">Teaching and Pedagogy</h2>
 <div class="home-sec__body" markdown="1">
 
-My pedagogical interests center on designing active, discovery-based, and inclusive learning environments that engage a diverse student body. My courses emphasize constructivist, project-based learning, and collaborative problem solving. A central focus of my recent work has been revising courses so that curriculum and assessment align with mastery-based and other alternate grading approaches, built around clear learning targets, carefully structured feedback loops, and meaningful opportunities for students to revise and improve their work.
+My pedagogical interests center on designing active, discovery-based, and inclusive learning environments that engage a diverse student body. My courses emphasize constructivist, inquiry-based learning and collaborative problem solving. My goal is to keep the discovery and the productive struggle in the classroom, where students work through them together, with me there to guide them.
+
+A central focus of my recent work has been revising courses so that curriculum and assessment align with mastery-based and other alternative grading approaches, built around clear learning targets, structured feedback loops, and opportunities for students to revise and improve their work. I also emphasize mathematical communication, so students show what they understand by explaining it to another person, in presentations and, wherever possible, in oral exams instead of written finals.
 
 Some ongoing teaching-related work includes:
 
 - Coordinating our department’s Collaborative Learning tutorial program. This includes training and mentoring graduate TAs and undergraduate Lead Junior Tutors.
 - Designing and facilitating professional development workshops for first-time Graduate Student Lecturers in mathematics.
-- Using backward design to revise curricula in calculus and proof-based courses to align with alternate grading schemes.
+- Using backward design to revise curricula in calculus and proof-based courses to align with alternative grading schemes.
 - Designing materials and establishing norms for the responsible and transparent use of generative AI in mathematics courses.
 
 I am an [Associate Pedagogy Fellow](https://teaching.uchicago.edu/programs/associate-pedagogy-fellows/) at the Chicago Center for Teaching and Learning for 2025–2027. I previously served as a [Pedagogy Fellow](https://teaching.uchicago.edu/programs/pedagogy-fellows-program) there and co-chaired an [Exploratory Teaching Group](https://teaching.uchicago.edu/programs/exploratory-teaching-groups/). Details are on the [pedagogy page]({{ '/pedagogy/' | relative_url }}#pedagogy-fellowships).
 
-Materials from my current and past courses are accessible through the [teaching page]({{ '/teaching/' | relative_url }}). Write-ups, slides, and resources related to collaborative learning, mastery-based grading, and AI-aware pedagogy will be posted on the [pedagogy page]({{ '/pedagogy/' | relative_url }}).
+Materials from my current and past courses are accessible through the [teaching page]({{ '/teaching/' | relative_url }}). Write-ups and resources related to collaborative learning, mastery-based grading, and AI-aware pedagogy are on the [pedagogy page]({{ '/pedagogy/' | relative_url }}).
 
 </div>
 </section>
