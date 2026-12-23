@@ -10,9 +10,6 @@ description: "Personal academic website of Subhadip Chowdhury: teaching, pedagog
 # tools/ holds the build scripts, the test suites, the authoring scripts and the
 # design notes; it belongs in the repo and none of it should be served.
 #
-# teaching/labs/notebooks/ is excluded too. Colab opens a notebook from its
-# GitHub blob URL, never from this site, and no page links one.
-#
 # assets/talks/ holds the slides and handouts for the talks on the Pedagogy and
 # Mentoring pages. Neither page links them, so they stay in the repo but are not
 # published.
@@ -30,7 +27,6 @@ exclude:
   - deploy
   - stylesheet.scss
   - tools
-  - teaching/labs/notebooks
   - HANDOFF.md
   - assets/CV/CV.tex
   - assets/talks

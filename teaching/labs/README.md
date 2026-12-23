@@ -26,12 +26,8 @@ Everything else is either engine code or generated data.
       map/                written.js, written.css, and map.css for the shared .cm- classes
       applet/             applet.js, applet.css
 
-    notebooks/            the numerical analysis, DE and intro notebooks
     worksheets/           the concept map worksheets as PDFs, linked from the map pages
     vendor/               pinned third-party code; see vendor/README.md
-
-`notebooks/` is in `_config.yml`'s exclude list. Colab opens a notebook from its
-GitHub blob URL, not from this site, and no page links one.
 
 ## Building and checking
 
