@@ -137,13 +137,14 @@ attached it read as a lecture to students who already know it, so it stays on
 the lab and map pages, where it is tied to the work in front of the student.
 Dip's call, 2026-12-10.
 
-Part 2 is one paragraph, worded identically in five places: `_layouts/lab.html`,
-`_layouts/map-written.html`, `_layouts/applet.html`, `teaching/labs/index.html` and
-`tools/demo/lab-demo.html`, the last of which stands in for the layout locally.
-It opens by naming the Leiden Declaration rather than citing it at the end, lists
-everything the model helped build (engine, concept maps, applets, pipeline, first
-drafts), says what was checked, and takes responsibility for what was missed.
-Change one copy and change all five; keep them in step.
+Part 2 is one paragraph, worded identically in three places:
+`_layouts/map-written.html`, `_layouts/applet.html` and `teaching/labs/index.html`.
+It opens with the MAA's Statement on AI in Higher Education (17 September 2026),
+which is written for teaching and itself cites the Leiden Declaration. It says what
+the model helped build, says what was checked, and takes responsibility for what was
+missed. Dip had it shortened and the Leiden citation dropped on 2026-12-23. The MAA
+statement asks for transparency but does not say who is responsible for errors, so
+do not write that it does. Change one copy and change all three.
 
 Keep it plain. The first draft of this disclosure carried lines like "Both are
 mistakes, and stopping is more use to you than quietly carrying on" and "asks
