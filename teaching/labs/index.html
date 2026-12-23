@@ -188,22 +188,6 @@ description: Applets and concept maps for undergraduate mathematics.
     line-height: 1.5;
   }
 
-  .cat-libs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin: 0.875rem 0 0;
-  }
-
-  .cat-lib {
-    padding: 0.125rem 0.5rem;
-    font-family: "IBM Plex Mono", ui-monospace, monospace;
-    font-size: 0.75rem;
-    color: var(--color-muted);
-    background: var(--code-bg);
-    border-radius: 4px;
-  }
-
   .cat-card__foot {
     margin-top: auto;
     padding-top: 0.25rem;
@@ -283,7 +267,7 @@ description: Applets and concept maps for undergraduate mathematics.
 
   <div class="cat-bar">
     <div id="cat-chips" class="cat-chips" role="group" aria-label="Courses"></div>
-    <input id="cat-search" class="cat-search" type="search" placeholder="Search topic, method, library…" aria-label="Search the applets and concept maps">
+    <input id="cat-search" class="cat-search" type="search" placeholder="Search topic or method…" aria-label="Search the applets and concept maps">
   </div>
 
   <div class="cat-bar cat-bar--2">
@@ -334,7 +318,6 @@ description: Applets and concept maps for undergraduate mathematics.
   // the two. The colour marks a course's chip and the strip along the top of
   // each of its cards.
   var COURSES = [
-    { key:'intro', name:'Getting Started',     accent:'#5B6672', accentDark:'#98A3B0' },
     { key:'na', name:'Numerical Analysis',      accent:'#2FA97D', accentDark:'#4CC796' },
     { key:'de', name:'Differential Equations', accent:'#4F7FE0', accentDark:'#7BA4F0' },
     { key:'calc', name:'Calculus',             accent:'#CE8A2C', accentDark:'#E0A44E' },
@@ -348,27 +331,17 @@ description: Applets and concept maps for undergraduate mathematics.
     planned:  { label:'Planned' }
   };
 
-  // Two kinds of thing, and they behave differently. A `lab` puts the algorithms
-  // behind pseudocode puzzles and opens a Colab notebook at the end; it lives on
-  // this site at /teaching/labs/guided/<lab id>/. An `applet` is a self-contained
-  // page, opened directly, with nothing to hand in and no notebook behind it.
-  //
-  // `flavor:'map'` marks a concept map. A map is an applet as far as this page's
-  // machinery is concerned, and its own choice in the Type filter, because a
-  // student looking for one is not looking for a simulation.
+  // An `applet` is a self-contained page, opened directly, with nothing to hand
+  // in. `flavor:'map'` marks a concept map. A map is an applet as far as this
+  // page's machinery is concerned, and its own choice in the Type filter, because
+  // a student looking for one is not looking for a simulation.
   var KINDS = {
-    lab:    { label:'Guided labs',  open:'Start the guided lab',  pending:'Lab not built yet' },
     applet: { label:'Applets',      open:'Open the applet',       pending:'Applet not finished' },
     map:    { label:'Concept maps', open:'Open the concept map',  pending:'Map not finished' }
   };
 
-  // `nb` is the notebook's path under notebooks/, and only a lab has one. `lab`
-  // is the id of the guided lab built on that notebook; a lab card is openable
-  // only once the lab exists, since the lab is what opens the notebook. `href` is
-  // an applet's own page, relative to this one. `libs` lists what the notebook
-  // imports, so applets carry none and show no pill row. A card with neither
-  // `lab` nor `href` names the file-to-be in `file`, which is a note to the
-  // author and is not shown.
+  // `href` is the page itself, relative to this one. A card without one names
+  // the file-to-be in `file`, which is a note to the author and is not shown.
   //
   // `topic` is not shown either. It used to be a pill above the title and was
   // removed on 2026-08-14: the course pill already says what subject a card
@@ -377,22 +350,6 @@ description: Applets and concept maps for undergraduate mathematics.
   // it carries words no title does: searching "interpolation", "linear
   // systems" or "root-finding" finds those cards only through this field.
   var ACT = [
-    { course:'intro', kind:'lab', topic:'Python & Jupyter', title:'Python & Jupyter: a quick start', blurb:'Get comfortable with Python, numpy, and the notebook interface before diving into the activities.', libs:['numpy','matplotlib','mpmath'], updated:'2026-07-30', status:'drafted', nb:'intro/python_coding_tutorial.ipynb' },
-    { course:'na', kind:'lab', topic:'Interpolation', title:"Runge's phenomenon & Chebyshev nodes", lab:'runge', blurb:'Equally spaced nodes make the interpolant blow up near the ends as the degree rises. Find the nodes that fix it.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'drafted', nb:'na/interpolation_runge_chebyshev.ipynb' },
-    { course:'na', kind:'lab', topic:'Interpolation', title:'Newton form & divided differences', lab:'newton', blurb:'Fill in the divided-difference table, then add one term at a time and see what each new node changes.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-13', status:'drafted', nb:'na/newton_divided_differences.ipynb' },
-    { course:'na', kind:'lab', topic:'Interpolation', title:'Cubic splines & boundary conditions', lab:'splines', blurb:'Pin down the curvatures with a tridiagonal system, then measure what the boundary condition costs.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/cubic_splines.ipynb' },
-    { course:'na', kind:'lab', topic:'Differentiation', title:'The optimal-h U-curve', lab:'step-size', blurb:'Watch a derivative estimate stop improving as the step shrinks, then change the formula so it stops later and lower.', libs:['numpy','matplotlib','mpmath','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/numerical_differentiation_optimal_h.ipynb' },
-    { course:'na', kind:'lab', topic:'Differentiation', title:'Floating point & catastrophic cancellation', blurb:'Measure cancellation against a 50-digit reference, then rewrite the formula to remove it.', libs:['numpy','matplotlib','mpmath','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/floating_point_cancellation.ipynb' },
-    { course:'na', kind:'lab', topic:'Least Squares', title:'Least squares & orthogonal polynomials', lab:'least-squares', blurb:'Fit noisy data by solving the normal equations, then watch the right basis dissolve the system into independent divisions.', libs:['numpy','matplotlib','sympy','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/least_squares_orthogonal_polys.ipynb' },
-    { course:'na', kind:'lab', topic:'Quadrature', title:'Adaptive quadrature', lab:'adaptive-quadrature', blurb:'Build Simpson’s rule, then the recursion that decides for itself where to spend the next evaluation.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-08-31', status:'drafted', nb:'na/quadrature_newton_cotes_adaptive.ipynb' },
-    { course:'na', kind:'lab', topic:'Quadrature', title:'Gaussian quadrature from orthogonal polys', blurb:'Derive Gauss nodes as Legendre roots and confirm degree-of-exactness 2n−1.', libs:['numpy','matplotlib','sympy','mpmath','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/gaussian_quadrature_orthogonal_polys.ipynb' },
-    { course:'na', kind:'lab', topic:'ODEs', title:'Euler & Runge–Kutta: convergence order', blurb:'Fit the global order of Euler, RK2, and RK4 on a log–log error plot.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/euler_rungekutta_convergence_order.ipynb' },
-    { course:'na', kind:'lab', topic:'Linear Systems', title:'Conditioning: unit ball → ellipse', blurb:'See how κ(A) stretches the unit ball and amplifies input error.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/conditioning_ellipse.ipynb' },
-    { course:'na', kind:'lab', topic:'Linear Systems', title:'Jacobi & Gauss–Seidel convergence', blurb:'Relate iterative convergence to the spectral radius of the iteration matrix.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/jacobi_gauss_seidel.ipynb' },
-    { course:'na', kind:'lab', topic:'Linear Systems', title:'Gaussian elimination / LU with pivoting', blurb:'Step through LU factorization and see why partial pivoting matters.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/gaussian_elimination_lu.ipynb' },
-    { course:'na', kind:'lab', topic:'Linear Systems', title:'Power & inverse iteration', blurb:'Iterate toward the dominant eigenvector and watch the Rayleigh quotient converge.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/power_inverse_iteration.ipynb' },
-    { course:'na', kind:'lab', topic:'Root-Finding', title:'Bisection, Newton, secant & cobweb', blurb:'Compare root-finders and read convergence off a cobweb diagram.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/rootfinding_cobweb.ipynb' },
-    { course:'na', kind:'lab', topic:'Stability', title:'Stability regions & stiffness', blurb:'Plot absolute stability regions and watch an explicit method blow up on stiff decay.', libs:['numpy','matplotlib','ipywidgets'], updated:'2026-07-30', status:'drafted', nb:'na/stability_regions_stiffness.ipynb' },
     { course:'na', kind:'applet', flavor:'map', topic:'Concept Maps', title:'Interpolation, differentiation and quadrature', blurb:'Write a sentence or two for each of the 34 arrows on Map 1 of the worksheet, then explain one aloud against a 60-second timer.', updated:'2026-12-02', status:'finalized', href:'maps/interpolation-quadrature.html' },
     { course:'na', kind:'applet', flavor:'map', topic:'Concept Maps', title:'Nonlinear equations and initial-value problems', blurb:'Write a sentence or two for each of the 30 arrows on Map 2 of the worksheet, then explain one aloud against a 60-second timer.', updated:'2026-12-02', status:'finalized', href:'maps/nonlinear-ivp.html' },
 
@@ -430,11 +387,6 @@ description: Applets and concept maps for undergraduate mathematics.
     return file ? String(file).replace(/\.html$/, '') + '/' : null;
   }
 
-  // Every lab page lives here, one directory per kind of page, the way applet
-  // pages live under applets/ and maps under maps/. It is not `labs/`, because
-  // that would read /teaching/labs/labs/newton/.
-  var LAB_DIR = 'guided/';
-
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -451,17 +403,14 @@ description: Applets and concept maps for undergraduate mathematics.
     // What the Type filter and the button caption go by. A map is an applet
     // that answers to its own name.
     var kindKey = a.flavor === 'map' ? 'map' : a.kind;
-    // Where the card leads, relative to this page. A lab card carries an id
-    // rather than a filename, and every lab page sits in guided/, so this is the
-    // one place that knows the directory. An applet names its own file.
-    var url = a.kind === 'lab' ? pageUrl(LAB_DIR + a.lab) : pageUrl(a.href);
+    // Where the card leads, relative to this page.
+    var url = pageUrl(a.href);
     // The status tag is the master switch. A card is ready only when it is
     // tagged 'finalized' AND the thing it points at exists; flip it to 'drafted'
     // to hold it back. Everything not ready is hidden (see showDrafts below).
     var ready = a.status === 'finalized' && !!url;
-    // 'In progress' means the thing behind the card exists in some form, so a
-    // notebook for a lab or a page for an applet. Everything else is 'Planned'.
-    var statusKey = (a.nb || a.href) ? 'progress' : 'planned';
+    // 'In progress' means the page behind the card exists in some form.
+    var statusKey = a.href ? 'progress' : 'planned';
     return {
       raw:a, topic:a.topic, courseName:c.name,
       accent:c.accent, accentDark:c.accentDark,
@@ -476,7 +425,7 @@ description: Applets and concept maps for undergraduate mathematics.
   // The Type filter belongs here rather than in filteredList, alongside the
   // draft filter and not alongside the course chips. Both of those set the scope
   // the page is counting; the chips are one filter inside it. Were Type applied
-  // later, a course chip would go on advertising the labs while Type said
+  // later, a course chip would go on advertising the applets while Type said
   // concept maps, and clicking it would give nothing.
   function visibleUniverse() {
     var list = ACT.map(enrich);
@@ -491,11 +440,9 @@ description: Applets and concept maps for undergraduate mathematics.
     if (state.courseFilter !== 'all') list = list.filter(function (a) { return a.raw.course === state.courseFilter; });
     if (q) list = list.filter(function (a) {
       // The kind label is in the haystack so searching "applet" or "concept map"
-      // finds them; only a lab gets the puzzle words.
+      // finds them.
       var hay = (a.raw.title + ' ' + a.raw.blurb + ' ' + a.courseName + ' ' + a.topic + ' ' +
-                 a.kindLabel + ' ' + (a.raw.libs || []).join(' ') +
-                 ' ' + (a.raw.updated ? fmtDate(a.raw.updated) : '') +
-                 (a.kindKey === 'lab' ? ' puzzle pseudocode' : '')).toLowerCase();
+                 a.kindLabel + ' ' + (a.raw.updated ? fmtDate(a.raw.updated) : '')).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
     // Three orders, all total: nothing falls back to the order the array happens to
@@ -526,21 +473,11 @@ description: Applets and concept maps for undergraduate mathematics.
   }
 
   function cardHTML(a) {
-    // Only a lab has libraries to name, so the row is left out rather than
-    // emptied.
-    var libs = (a.raw.libs || []).map(function (lib) {
-      return '<span class="cat-lib">' + lib + '</span>';
-    }).join('');
-    var libRow = libs ? '<div class="cat-libs">' + libs + '</div>' : '';
-
     // When the thing behind the card last changed, so a card nobody has touched
     // since July says so. Hand-maintained; see HANDOFF.md.
     var stamp = '<p class="cat-card__stamp">' +
       (a.raw.updated ? 'Updated ' + fmtDate(a.raw.updated) : 'Not started') + '</p>';
 
-    // A lab card leads to the lab and nowhere else. No direct notebook link and
-    // no source download: the lab is what opens the notebook. An applet card
-    // leads straight to the applet, since there is nothing to gate.
     var kind = KINDS[a.kindKey];
     var action = a.ready
       ? '<a class="cat-card__open" href="' + a.url + '">' + kind.open + '</a>'
@@ -555,7 +492,6 @@ description: Applets and concept maps for undergraduate mathematics.
         '</p>' +
         '<h2 class="cat-card__title">' + a.raw.title + '</h2>' +
         '<p class="cat-card__blurb">' + a.raw.blurb + '</p>' +
-        libRow +
         '<div class="cat-card__foot">' + stamp + action + '</div>' +
       '</li>';
   }
